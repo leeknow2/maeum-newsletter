@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>마음연결 소식지</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Gowun+Dodum&family=Gowun+Batang:wght@400&display=swap">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: a warm photo album on a light linen desk. Kraft-paper pages, prints pasted on with washi tape,
+   handwriting for titles and notes. Wide screens turn two-page spreads; phones turn one page.
+   Photos keep their own proportions (justified rows), never cropped. Editors manage records at #admin. */
+:root{
+  --desk:#efe8dc; --desk-ink:#5b4a3a; --desk-dim:#8a7866;
+  --paper:#f3e8d4; --paper-2:#eadbc2; --card:#fffdf7; --ink:#3d2f24; --ink-dim:#7a6655; --rule:#dccbb0; --line-blue:rgba(120,150,190,.28);
+  --quiet:#5f8fae; --quiet-tape:rgba(150,190,215,.82); --quiet-tint:#dde9f1;
+  --peer:#b98a2c; --peer-tape:rgba(234,196,110,.82); --peer-tint:#f6e7c4;
+  --both:#6f9563; --both-tape:rgba(170,200,150,.82); --both-tint:#e2ecd9;
+  --hl:rgba(245,206,120,.55);
+  --bg:#f7f3ec; --surface:#fffdf8; --fg:#3d2f24; --muted:#7a6655; --line:#e5dccd; --accent:#8a5a35; --accent-soft:#f3e7d6;
+  --danger:#b4443c; --overlay:rgba(40,30,22,.88);
+  --f-hand:"Nanum Pen Script", "Gowun Dodum", cursive;
+  --f-body:"Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --f-serif:"Gowun Batang", serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --desk:#2b2520; --desk-ink:#efe3d2; --desk-dim:#b9a892;
+  --bg:#1f1a16; --surface:#29221d; --fg:#efe3d2; --muted:#b9a892; --line:#3d332b; --accent:#e0b07f; --accent-soft:#3a2e24;
+  --danger:#e88078; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --desk:#2b2520; --desk-ink:#efe3d2; --desk-dim:#b9a892;
+  --bg:#1f1a16; --surface:#29221d; --fg:#efe3d2; --muted:#b9a892; --line:#3d332b; --accent:#e0b07f; --accent-soft:#3a2e24;
+  --danger:#e88078; color-scheme:dark }
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--desk);color:var(--desk-ink);font-family:var(--f-body);line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-weight:400;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- desk + book ---------- */
+#viewer{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-block:14px}
+@media (max-width:759px){#viewer{gap:8px;padding-block:8px}.hint{display:none}}
+.book{position:relative;perspective:2600px;width:min(100%,1240px,calc((100svh - 130px) * 1.44));aspect-ratio:1.44;max-width:100%}
+.book.single{width:min(100%,calc((100svh - 130px) * .7));aspect-ratio:.7}
+.book.single:not(.land){aspect-ratio:auto;width:min(100%,560px);height:calc(100svh - 112px);min-height:480px;max-height:980px}
+.book.single.land{width:min(100%,1180px,calc((100svh - 130px) * 1.5));aspect-ratio:1.5}
+.book.land .pg,.probe.land .pg{--k:.4667}   /* type scales with page height, as on a portrait page of the same height */
+.book::before{content:"";position:absolute;inset:10px 4px -10px 4px;background:rgba(90,60,30,.28);filter:blur(18px);border-radius:10px}
+.half{position:absolute;top:0;bottom:0;width:50%;overflow:hidden;background:var(--paper)}
+.half.l{left:0;border-radius:8px 2px 2px 8px;box-shadow:inset -22px 0 30px -20px rgba(90,60,30,.35)}
+.half.r{left:50%;border-radius:2px 8px 8px 2px;box-shadow:inset 22px 0 30px -20px rgba(90,60,30,.3)}
+.book.single .half.s{left:0;width:100%;border-radius:4px 10px 10px 4px;box-shadow:inset 12px 0 18px -12px rgba(90,60,30,.3)}
+.half.empty{background:transparent;box-shadow:none}
+.leaf{position:absolute;top:0;bottom:0;transform-style:preserve-3d;z-index:5;will-change:transform}
+.leaf .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:var(--paper)}
+.leaf .face.back{transform:rotateY(180deg)}
+.leaf .face::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(90,60,30,0),rgba(90,60,30,.2));opacity:var(--sh,0)}
+
+.bookwrap{position:relative;display:flex;justify-content:center;width:100%}
+.edge{position:absolute;top:50%;transform:translateY(-50%);z-index:8;width:46px;height:46px;border-radius:50%;border:1px solid var(--rule);
+  background:var(--card);color:var(--ink);font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(90,60,30,.22);transition:background-color .2s,transform .15s}
+.edge:hover:not(:disabled){background:#fff}.edge:active:not(:disabled){transform:translateY(-50%) scale(.95)}
+.edge:disabled{opacity:0;pointer-events:none}
+.edge.prev{left:max(0px,calc(50% - min(50%,590px) - 58px))}.edge.next{right:max(0px,calc(50% - min(50%,590px) - 58px))}
+@media (max-width:759px){.edge{display:none}}
+/* signed-out readers: keep everything clear of the sign-in bar the viewer shows at the bottom */
+.reader-copy #viewer{padding-bottom:72px}
+.reader-copy .book.single.land{width:min(100%,1180px,calc((100svh - 200px) * 1.5))}
+.reader-copy .book.single:not(.land){height:calc(100svh - 184px)}
+.nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.nav button{background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:999px;height:42px;padding:0 20px;cursor:pointer;font-size:15px;
+  box-shadow:0 1px 2px rgba(90,60,30,.12);transition:background-color .2s,transform .15s}
+.nav button:hover:not(:disabled){background:#fff}
+.nav button:active:not(:disabled){transform:scale(.97)}
+.nav button:disabled{opacity:.4;cursor:default}
+.nav .ind{font-family:var(--f-hand);font-size:22px;color:var(--desk-ink);min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--desk-dim);margin:0}
+@media (max-width:480px){.nav{gap:6px;flex-wrap:nowrap}.nav button{padding:0 14px;height:40px;font-size:14px}.nav .ind{min-width:0;font-size:19px}}
+.nav button.primary{background:var(--peer);color:#fff;border-color:var(--peer)}
+.nav button.primary:hover:not(:disabled){background:#a57a24}
+.admin-link{font-size:12px}.admin-link a{color:var(--desk-dim)}
+
+/* ---------- page base: kraft paper ---------- */
+.pg{position:absolute;inset:0;container-type:size;color:var(--ink);cursor:pointer;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(rgba(120,85,45,.07) 1px, transparent 1.2px) 0 0/7px 7px,
+    radial-gradient(rgba(120,85,45,.05) 1px, transparent 1.2px) 3px 4px/11px 11px,
+    var(--paper)}
+.pg .in{position:absolute;inset:7cqh 9cqw 9cqh;display:flex;flex-direction:column;min-height:0}
+.folio{position:absolute;bottom:2.6cqh;font-family:var(--f-hand);font-size:max(16px,calc(4.4cqw*var(--k,1)));color:var(--ink-dim);line-height:1}
+.folio.l{left:9cqw}.folio.r{right:9cqw}
+
+/* prints: white-bordered photos pasted on the page */
+.print{position:absolute;box-sizing:border-box;background:var(--card);box-shadow:0 1px 1px rgba(60,40,20,.12),0 6px 14px -4px rgba(60,40,20,.28)}
+.print .ph{width:100%;height:100%}
+.ph{position:relative;overflow:hidden;background:var(--paper-2);cursor:zoom-in}
+.ph img,.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.ph:hover img,.ph:hover video{transform:scale(1.03)}
+.ph .vb{position:absolute;left:8px;bottom:8px;background:rgba(40,30,22,.7);color:#fff;font-size:11px;border-radius:4px;padding:1px 6px}
+.ph .more{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,30,22,.45);color:#fff;font-family:var(--f-hand);font-size:max(24px,calc(8cqw*var(--k,1)))}
+.tape{position:absolute;top:calc(-1.8cqw*var(--k,1));left:50%;width:calc(16cqw*var(--k,1));height:calc(4.6cqw*var(--k,1));transform:translateX(-50%) rotate(-4deg);z-index:2;
+  background:var(--peer-tape);opacity:.95;
+  -webkit-mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent calc(100% - 2px));
+  mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent calc(100% - 2px))}
+.tape.quiet{background:var(--quiet-tape)}.tape.peer{background:var(--peer-tape)}.tape.both{background:var(--both-tape)}
+.tape.r{left:auto;right:calc(-3cqw*var(--k,1));top:calc(2cqw*var(--k,1));transform:rotate(38deg);width:calc(12cqw*var(--k,1))}
+
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.book.enter{animation:enter .7s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){.book.enter{animation:none}.ph img,.ph video{transition:none}}
+
+/* labels and text */
+.label{display:inline-block;font-family:var(--f-hand);font-size:max(17px,calc(4.4cqw*var(--k,1)));line-height:1.1;color:var(--ink);padding:.15em .7em .1em;transform:rotate(-2deg);
+  background:var(--peer-tape)}
+.label.quiet{background:var(--quiet-tape)}.label.peer{background:var(--peer-tape)}.label.both{background:var(--both-tape)}
+.meta{display:flex;gap:3cqw;align-items:center;flex-wrap:wrap}
+.date{font-size:max(12px,calc(2.6cqw*var(--k,1)));color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.ttl{word-break:keep-all;overflow-wrap:anywhere;font-family:var(--f-hand);font-size:max(30px,calc(10cqw*var(--k,1)));line-height:1.08;margin:2.4cqh 0 2.6cqh;color:var(--ink);
+  padding-bottom:1.4cqh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5 C40 1 70 7 110 4 S180 2 198 5' fill='none' stroke='%23b98a2c' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom/48% 0.9cqw no-repeat}
+.bodytxt{font-size:max(15px,calc(3.6cqw*var(--k,1)));line-height:1.8;white-space:pre-wrap;overflow:hidden;min-height:0;flex:1;overflow-wrap:anywhere}
+.pull{font-family:var(--f-hand);font-size:max(22px,calc(6.6cqw*var(--k,1)));line-height:1.3;color:var(--ink);margin:1cqh 0 3cqh}
+.pull span{background:linear-gradient(transparent 55%, var(--hl) 55% 92%, transparent 92%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.pull.quiet span{--hl:rgba(150,190,215,.5)}.pull.both span{--hl:rgba(170,200,150,.55)}
+.pg .note{position:absolute;right:9cqw;bottom:3.4cqh;font-family:var(--f-hand);font-size:max(18px,calc(5.2cqw*var(--k,1)));color:var(--ink-dim);line-height:1;transform:rotate(-2deg)}
+
+/* cards pasted on the page (letters, index cards, labels) */
+.card{position:absolute;background:var(--card);box-shadow:0 1px 1px rgba(60,40,20,.1),0 8px 18px -6px rgba(60,40,20,.25);padding:6cqw 7cqw}
+.card.lined{background:
+  linear-gradient(90deg,transparent 7.5cqw,rgba(214,120,110,.35) 7.5cqw calc(7.5cqw + 1px),transparent calc(7.5cqw + 1px)),
+  repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px), var(--line-blue) calc(var(--lh) - 1px) var(--lh)),
+  var(--card);--lh:max(22px,calc(6cqw*var(--k,1)));background-position:0 0,0 5.2cqw,0 0}
+
+/* cover */
+.coverL .stamp{position:absolute;left:8cqw;right:8cqw;bottom:6cqh;color:var(--ink);font-family:var(--f-hand);font-size:max(30px,calc(10.5cqw*var(--k,1)));line-height:1.05;transform:rotate(-3deg);white-space:pre-line}
+.coverR .card{left:12cqw;right:12cqw;top:22cqh;padding:9cqw 8cqw 8cqw;transform:rotate(1.5deg);text-align:center}
+.coverR .kick{font-size:max(12px,calc(3cqw*var(--k,1)));color:var(--ink-dim)}
+.coverR h1{font-family:var(--f-hand);word-break:keep-all;font-size:max(48px,calc(17cqw*var(--k,1)));line-height:.95;color:var(--ink);margin:3cqw 0}
+.coverR .subt{font-size:max(12px,calc(3cqw*var(--k,1)));color:var(--ink-dim)}
+.coverR .yr{position:absolute;left:0;right:0;bottom:9cqh;text-align:center;font-family:var(--f-hand);font-size:max(22px,calc(7cqw*var(--k,1)));color:var(--ink-dim)}
+.pg.cover .in{top:54%;align-items:center;text-align:center}
+.pg.cover h1{font-family:var(--f-hand);font-size:max(48px,calc(17cqw*var(--k,1)));line-height:.95}
+.pg.cover .stampm{font-family:var(--f-hand);font-size:max(22px,calc(7cqw*var(--k,1)));color:var(--ink-dim);margin-top:auto;transform:rotate(-2deg)}
+
+/* intro letter + contents card */
+.intro .card{left:8cqw;right:8cqw;top:7cqh;bottom:10cqh;transform:rotate(-1deg);padding:5.2cqw 7cqw 6cqw 11cqw;display:flex;flex-direction:column}
+.intro .card h2{font-family:var(--f-hand);font-size:max(28px,calc(9cqw*var(--k,1)));line-height:1.1;margin-bottom:1cqw}
+.intro .lede{font-family:var(--f-hand);font-size:max(19px,calc(5.6cqw*var(--k,1)));line-height:var(--lh);margin:0}
+.intro .sign{font-family:var(--f-hand);font-size:max(19px,calc(5.6cqw*var(--k,1)));color:var(--ink-dim);text-align:right;margin-top:auto}
+.figs{display:flex;gap:4cqw;justify-content:center;margin-top:3cqw}
+.figs div{width:calc(21cqw*var(--k,1));aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;transform:rotate(var(--r,-4deg))}
+.figs div:nth-child(1){background:var(--quiet-tint)}.figs div:nth-child(2){background:var(--peer-tint);--r:3deg}.figs div:nth-child(3){background:var(--both-tint);--r:-2deg}
+.figs b{font-family:var(--f-hand);font-weight:400;font-size:max(26px,calc(9cqw*var(--k,1)));line-height:.9}
+.figs span{font-size:max(10px,calc(2.3cqw*var(--k,1)));color:var(--ink-dim)}
+.contents .card{left:9cqw;right:9cqw;top:8cqh;bottom:11cqh;transform:rotate(.8deg);padding:5.2cqw 6cqw 5cqw 11cqw;display:flex;flex-direction:column}
+.contents h2{font-family:var(--f-hand);font-size:max(28px,calc(9cqw*var(--k,1)));line-height:1.1}
+.toc{overflow:auto;min-height:0;flex:1;scrollbar-width:thin}
+.toc .mh{font-family:var(--f-hand);font-size:max(20px,calc(6cqw*var(--k,1)));line-height:var(--lh);color:var(--peer)}
+.toc a{display:flex;gap:2cqw;align-items:baseline;color:inherit;text-decoration:none;font-family:var(--f-hand);font-size:max(18px,calc(5.2cqw*var(--k,1)));line-height:var(--lh)}
+.toc a .t{flex:none;max-width:74%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toc a .dots{flex:1;border-bottom:2px dotted var(--rule);min-width:12px;transform:translateY(-.25em)}
+.toc a .n{color:var(--ink-dim)}
+.toc a:hover .t{text-decoration:underline;text-decoration-color:var(--peer);text-underline-offset:4px}
+
+/* chapter */
+.chapL .mo{position:absolute;left:9cqw;top:12cqh;font-family:var(--f-hand);font-size:max(120px,calc(44cqw*var(--k,1)));line-height:.85;color:var(--ink);transform:rotate(-4deg)}
+.chapL .yr{position:absolute;left:10cqw;top:7cqh}
+.chapL .sub{position:absolute;left:10cqw;right:10cqw;bottom:12cqh;font-family:var(--f-hand);font-size:max(22px,calc(7cqw*var(--k,1)));line-height:1.25;color:var(--ink-dim)}
+.chapL .lst{position:absolute;left:10cqw;right:10cqw;top:58cqh;font-family:var(--f-hand);font-size:max(19px,calc(5.4cqw*var(--k,1)));line-height:1.45}
+.chapL .lst div::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--c);margin-right:.5em;transform:translateY(-.1em)}
+.pg.chap .mo{font-family:var(--f-hand);font-size:max(110px,calc(40cqw*var(--k,1)));line-height:.85;transform:rotate(-4deg);margin:4cqh 0 3cqh}
+.pg.chap .lst{font-family:var(--f-hand);font-size:max(19px,calc(5.6cqw*var(--k,1)));line-height:1.45}
+
+/* photo spreads */
+.panoL .in,.panoR .in{bottom:9cqh;overflow:hidden}
+.panoL .ttl{margin:1.6cqh 0 2.4cqh}
+.textA .in{justify-content:flex-start}
+.quoteL .card{left:10cqw;right:10cqw;top:50%;transform:translateY(-50%) rotate(-1.5deg);padding:9cqw 8cqw}
+.quoteL .q{font-family:var(--f-hand);font-size:max(26px,calc(8.4cqw*var(--k,1)));line-height:1.3}
+
+/* polaroids */
+.pola{position:absolute;background:var(--card);padding:2.4cqw 2.4cqw 9cqw;box-shadow:0 1px 1px rgba(60,40,20,.12),0 8px 18px -6px rgba(60,40,20,.3);cursor:zoom-in}
+.pola .ph{display:block}
+.pola .ttxt{position:absolute;left:0;right:0;bottom:2.4cqw;text-align:center;font-family:var(--f-hand);font-size:max(18px,calc(5.4cqw*var(--k,1)));color:var(--ink);line-height:1}
+
+/* end + back */
+.endL .in{justify-content:center;text-align:center;align-items:center}
+.endL h2{font-family:var(--f-hand);font-size:max(40px,calc(13cqw*var(--k,1)));line-height:1.05}
+.endL p{color:var(--ink-dim);font-size:max(13px,calc(3cqw*var(--k,1)))}
+.endL button{margin-top:4cqh;background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:.6em 1.4em;cursor:pointer;font-size:max(13px,calc(3cqw*var(--k,1)));box-shadow:0 1px 2px rgba(90,60,30,.15)}
+.back{background:var(--paper-2)}
+.back .card{left:18cqw;right:18cqw;bottom:14cqh;transform:rotate(-1deg);text-align:center;padding:5cqw}
+.back .mark{font-family:var(--f-hand);font-size:max(26px,calc(8cqw*var(--k,1)));line-height:1.1}
+.back .small{font-size:max(11px,calc(2.6cqw*var(--k,1)));color:var(--ink-dim);margin-top:1.4cqw}
+
+.cont{display:flex;gap:3cqw;align-items:center;flex-wrap:wrap;font-family:var(--f-hand);font-size:max(18px,calc(5cqw*var(--k,1)));color:var(--ink-dim);margin-bottom:4cqh}
+.story .ttl{margin:1.6cqh 0 2cqh}
+.book.land .story .ttl{margin:.6cqh 0 1.4cqh;padding-bottom:1cqh}
+.book.land .story .in{bottom:7cqh}
+.book.land .story .meta{gap:2cqw}
+.book.land .story .in.side{left:60cqw;right:5cqw;top:7cqh;bottom:8cqh;justify-content:center}
+.book.land .story .in.side .bodytxt{flex:0 1 auto}
+.book.land .nophoto .in{justify-content:center}
+.book.land .nophoto .bodytxt{flex:0 1 auto}
+.book.land .nophoto .in,.book.land .more .in{left:18cqw;right:18cqw}
+.story .in{bottom:9cqh}
+.nophoto .pull{margin-top:0}
+/* phone */
+.mHero .ttl{font-size:max(28px,calc(9cqw*var(--k,1)));margin:1.4cqh 0 1.8cqh}
+.mQuote .in{justify-content:flex-start}
+
+/* ---------- admin (paper UI) ---------- */
+#admin{color:var(--fg)}
+body.is-admin{background:var(--bg)}
+.btn{border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--accent);color:var(--bg);font-weight:500;text-decoration:none;display:inline-block;font-size:15px}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.admin-wrap{max-width:960px;margin:0 auto;padding-block:28px 72px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.top h1{font-family:var(--f-hand);font-size:clamp(34px,6vw,44px);font-size:clamp(26px,4.5vw,34px)}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-head{padding:14px 18px;border-radius:12px;background:var(--accent-soft);margin-bottom:16px;font-size:14px}
+.admin-head p{margin:0}
+.gate-row{display:flex;gap:8px;flex-wrap:wrap}.gate-row input{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#gate .status:empty{display:none}
+.admin-head.reader{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line)}
+.arow{display:grid;grid-template-columns:96px 1fr auto;gap:16px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.arow .thumb0{width:96px;height:72px;border-radius:6px;background:var(--line);overflow:hidden}
+.arow .thumb0 img,.arow .thumb0 video{width:100%;height:100%;object-fit:cover}
+.arow h3{font-family:var(--f-body);font-size:17px;margin:2px 0}
+.arow .info{min-width:0}
+.arow .meta{font-size:12px;color:var(--muted)}
+.arow .desc{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arow .btns{display:flex;gap:6px}.arow .btn{padding:6px 12px;font-size:13px}
+.empty{padding:40px 24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.empty h2{font-family:var(--f-hand);font-size:28px;font-size:22px;color:var(--fg);margin-bottom:8px}
+
+.overlay{position:fixed;inset:0;background:var(--overlay);z-index:50;display:flex;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--surface);color:var(--fg);border-radius:16px;width:min(640px,100%);max-height:100%;overflow:auto;padding:24px;box-sizing:border-box}
+.sheet h2{font-family:var(--f-hand);font-size:30px;font-size:22px;margin-bottom:16px}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:13px;color:var(--muted)}
+.field input,.field select,.field textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.field textarea{min-height:140px;resize:vertical;line-height:1.6}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.thumb{position:relative;width:84px;height:84px;border-radius:8px;overflow:hidden;background:var(--line)}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+.thumb .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:var(--overlay);color:#fff;cursor:pointer;line-height:1}
+.thumb .vbb{position:absolute;left:4px;bottom:4px;background:var(--overlay);color:#fff;font-size:10px;border-radius:3px;padding:0 4px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted);margin-right:auto;align-self:center}
+.status.err{color:var(--danger)}
+
+.lb{flex-direction:column;gap:12px}
+.lb img,.lb video{max-width:100%;max-height:calc(100% - 90px);object-fit:contain;border-radius:4px}
+.lb-cap{color:#fff;font-size:14px;text-align:center;max-width:40em}
+.lb-nav{display:flex;gap:12px;align-items:center;color:#fff;font-variant-numeric:tabular-nums}
+.lb-nav button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
+@media (max-width:640px){.row2{grid-template-columns:1fr}.arow{grid-template-columns:64px 1fr}.arow .thumb0{width:64px;height:56px}.arow .btns{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<!-- ============ participant flip book ============ -->
+<main id="viewer">
+  <div class="bookwrap">
+    <div class="book enter" id="book" aria-roledescription="소식지" aria-live="polite"></div>
+    <button class="edge prev" id="ePrev" type="button" aria-label="이전 장">‹</button>
+    <button class="edge next" id="eNext" type="button" aria-label="다음 장">›</button>
+  </div>
+  <div class="nav">
+    <button id="bPrev" aria-label="이전 장">‹ 이전</button>
+    <button id="bToc">차례</button>
+    <span class="ind" id="ind"></span>
+    <button id="bNext" aria-label="다음 장">다음 ›</button>
+  </div>
+  <div class="nav edit-nav" id="editNav" hidden>
+    <button id="bEdit" class="primary" hidden>✏️ 이 기록 수정</button>
+    <button id="bAdd">+ 기록 추가</button>
+    <button id="bManage">기록 관리</button>
+  </div>
+  <p class="hint" id="hint">페이지를 누르거나 옆으로 밀어서 넘겨 보세요</p>
+  <p class="admin-link" id="adminLink" hidden><a href="#admin">사진·기록 올리기</a></p>
+</main>
+
+<!-- ============ admin ============ -->
+<div id="admin" hidden>
+  <div class="admin-wrap">
+    <header class="top">
+      <div><p class="eyebrow">함께 만드는 소식지</p><h1>소식지 기록 관리</h1></div>
+      <div class="top-actions"><a class="btn ghost" href="#">참여자 소식지 보기</a><button class="btn" id="addBtn" hidden>+ 기록 추가</button></div>
+    </header>
+    <div class="admin-head"><p>기록을 올리면 참여자 소식지가 날짜 순으로 책처럼 엮여요. 달마다 장 표지가 생기고, 기록마다 지면 디자인이 번갈아 적용돼요. 첫 번째 사진이 대표 사진이에요.</p></div>
+    <form class="admin-head reader" id="gate" autocomplete="off">
+      <p>사진과 기록을 올리려면 운영자에게 받은 <b>참여 코드</b>를 넣어 주세요. 로그인은 필요 없어요.</p>
+      <div class="gate-row"><input id="gateCode" type="password" placeholder="참여 코드" aria-label="참여 코드" required><button class="btn" type="submit">들어가기</button></div>
+      <p class="status" id="gateMsg" aria-live="polite"></p>
+    </form>
+    <div class="admin-head reader" id="who" hidden><p><span></span></p><div class="top-actions"><button class="btn ghost" id="seedBtn" type="button" hidden>예전 기록 가져오기</button><button class="btn ghost" id="logout" type="button">코드 지우기</button></div></div>
+    <div id="adminList"></div>
+  </div>
+</div>
+
+<div class="overlay" id="editor" hidden>
+  <form class="sheet" id="form" novalidate>
+    <h2 id="formTitle">새 기록</h2>
+    <div class="row2">
+      <div class="field"><label for="fDate">활동 날짜</label><input type="date" id="fDate" required></div>
+      <div class="field"><label for="fProg">프로그램</label>
+        <select id="fProg"><option value="quiet">고요의실</option><option value="peer">청년또래상담자</option><option value="both">공통</option></select></div>
+    </div>
+    <div class="field"><label for="fTitle">제목</label><input id="fTitle" maxlength="80" placeholder="예: 3회기 · 나를 돌보는 호흡" required></div>
+    <div class="field"><label for="fDesc">소개 글</label><textarea id="fDesc" maxlength="4000" placeholder="이날 무엇을 했고, 어떤 이야기가 오갔는지 적어 주세요. 첫 문장은 큰 인용구로 쓰일 수 있어요."></textarea></div>
+    <div class="field"><label for="fFiles">사진·영상 (여러 개 선택 가능 · 첫 번째가 대표 사진 · 영상은 MP4 20MB 이하)</label>
+      <input type="file" id="fFiles" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple>
+      <div class="thumbs" id="thumbs"></div></div>
+    <div class="actions">
+      <span class="status" id="fStatus"></span>
+      <button type="button" class="btn ghost" id="cancelBtn">취소</button>
+      <button type="submit" class="btn" id="saveBtn">저장하기</button>
+    </div>
+  </form>
+</div>
+
+<div class="overlay lb" id="lightbox" hidden>
+  <div id="lbMedia" style="display:contents"></div>
+  <div class="lb-cap" id="lbCap"></div>
+  <div class="lb-nav">
+    <button id="lbPrev" aria-label="이전">‹ 이전</button>
+    <span id="lbCount"></span>
+    <button id="lbNext" aria-label="다음">다음 ›</button>
+    <button id="lbClose">닫기</button>
+  </div>
+</div>
+
+<script>
+/* ---------- backend: Supabase (address and public key in config.js) ----------
+   Anyone can read. Writing goes through database functions that check the participant code;
+   deleting needs the admin code. Photos go to the public "media" storage bucket. */
+const CFG = window.NEWSLETTER_CONFIG || {};
+const API = String(CFG.supabaseUrl || "").replace(/\/+$/, ""), KEY = String(CFG.supabaseKey || "");
+const configured = /^https:\/\/[^/]+$/.test(API) && KEY.length > 20;
+class ApiError extends Error { constructor(code, msg){ super(msg || code); this.code = code; } }
+function hdr(extra){ const h = {apikey: KEY, ...(extra || {})}; if (KEY.startsWith("eyJ")) h.Authorization = "Bearer " + KEY; return h; }
+async function api(path, opts = {}){
+  const r = await fetch(API + path, {...opts, headers: hdr(opts.headers)});
+  const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch(_){}
+  if (!r.ok){
+    const m = String((j && (j.message || j.error || j.msg)) || txt || "");
+    const code = /bad_code/.test(m) ? "bad_code" : /admin_only/.test(m) ? "admin_only"
+      : (r.status === 413 || /maximum allowed size|too large/i.test(m)) ? "too_large"
+      : /mime|content.?type/i.test(m) ? "unsupported_type" : r.status === 429 ? "rate_limited" : "failed";
+    throw new ApiError(code, m);
+  }
+  return j;
+}
+const rpc = (fn, args) => api("/rest/v1/rpc/" + fn, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(args)});
+async function fetchPosts(){
+  const rows = await api("/rest/v1/posts?select=*&order=date.desc,created_at.desc");
+  return (rows || []).map(r => ({...r, _id: r.id, createdAt: r.created_at, updatedAt: r.updated_at}));
+}
+function newId(){ const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, "0")).join(""); }
+async function uploadMedia(blob){
+  const id = newId();
+  await api("/storage/v1/object/media/" + id, {method: "POST", headers: {"Content-Type": blob.type || "application/octet-stream", "x-upsert": "false"}, body: blob});
+  return {id};
+}
+// The code a participant typed, remembered on this device.
+const CODE_KEY = "maeum-newsletter-code";
+let code = "", role = null;   // role: "member" | "admin"
+try { code = localStorage.getItem(CODE_KEY) || ""; } catch(_){}
+async function checkCode(c){ try { const r = await rpc("code_role", {p_code: c}); return r === "admin" || r === "member" ? r : null; } catch(_){ return null; } }
+
+const PROG = {quiet:"고요의실", peer:"청년또래상담자", both:"함께"};
+const $ = id => document.getElementById(id);
+let canEdit = false, loaded = false, posts = [];
+
+function el(tag, attrs={}, ...kids){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => c != null && c !== false && n.append(c));
+  return n;
+}
+const blobUrl = id => API + "/storage/v1/object/public/media/" + encodeURIComponent(id);
+const safeId = id => typeof id === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(id);
+const mediaOf = p => (Array.isArray(p.media) ? p.media : (p.photos||[]).map(id => ({id, kind:"image"})))
+  .filter(m => m && safeId(m.id)).map(m => {
+    const o = {id:m.id, kind:m.kind === "video" ? "video" : "image"};
+    if (Number.isFinite(m.w) && Number.isFinite(m.h) && m.w > 0 && m.h > 0){ o.w = m.w; o.h = m.h; }
+    return o;
+  });
+
+/* ---------- photos are served straight from storage ---------- */
+const PHOTO = new Map(), PRATIO = new Map();
+const srcOf = id => blobUrl(id);
+
+/* ---------- photo shapes: every photo is shown whole, the layout follows its proportions ---------- */
+const RATIO = new Map();   // id -> width/height, measured when a record has no stored size
+const ratioOf = m => { const r = PRATIO.get(m.id) || (m.w && m.h ? m.w / m.h : (RATIO.get(m.id) || 4/3)); return Math.min(4, Math.max(.25, r)); };
+const shapeOf = m => { const r = ratioOf(m); return r > 1.25 ? "wide" : r < .85 ? "tall" : "square"; };
+function measure(m){
+  if (m.w && m.h || RATIO.has(m.id) || PRATIO.has(m.id)) return Promise.resolve();
+  return new Promise(res => {
+    const done = r => { if (r && isFinite(r)) RATIO.set(m.id, r); res(); };
+    const t = setTimeout(() => done(null), 5000);
+    if (m.kind === "video"){
+      const v = document.createElement("video"); v.preload = "metadata"; v.muted = true;
+      v.onloadedmetadata = () => { clearTimeout(t); done(v.videoWidth / v.videoHeight || 16/9); };
+      v.onerror = () => { clearTimeout(t); done(16/9); }; v.src = blobUrl(m.id);
+    } else {
+      const im = new Image();
+      im.onload = () => { clearTimeout(t); done(im.naturalWidth / im.naturalHeight); };
+      im.onerror = () => { clearTimeout(t); done(null); }; im.src = blobUrl(m.id);
+    }
+  });
+}
+const measureAll = list => Promise.all(list.flatMap(p => mediaOf(p)).map(measure));
+
+// Justified layout: rows of equal height, each photo at its own ratio, the whole block fitted inside W x H.
+function justify(ratios, W, H, g){
+  const n = ratios.length; if (!n) return null;
+  let best = null;
+  for (let k = 1; k <= Math.min(n, 4); k++){
+    const rows = [], target = ratios.reduce((a,b)=>a+b,0) / k; let cur = [], sum = 0;
+    ratios.forEach((r, i) => {
+      const after = k - 1 - rows.length;   // rows still to fill after the current one
+      if (cur.length && after > 0 && (sum + r/2 > target || n - i <= after)) { rows.push(cur); cur = []; sum = 0; }
+      cur.push(i); sum += r;
+    });
+    rows.push(cur);
+    if (rows.length !== k) continue;
+    const R = rows.map(row => row.reduce((a,i)=>a+ratios[i],0));
+    const h0 = w => rows.reduce((a,row,ri) => a + (w - g*(row.length-1)) / R[ri], 0) + g*(k-1);
+    let w = W;
+    if (h0(W) > H){
+      const s1 = R.reduce((a,x)=>a+1/x,0), s2 = rows.reduce((a,row,ri)=>a + g*(row.length-1)/R[ri],0);
+      w = (H - g*(k-1) + s2) / s1;
+    }
+    if (w <= g*4) continue;
+    const used = rows.reduce((a,row,ri) => { const rh = (w - g*(row.length-1)) / R[ri]; return a + row.reduce((b,i)=>b + rh*rh*ratios[i],0); }, 0);
+    if (!best || used > best.used) best = {rows, R, w, h:h0(w), used};
+  }
+  return best;
+}
+// Prints pasted on the page: each photo keeps its own proportions inside a white border, all units in cqw.
+const TILT = [-1.6, 1.2, -.7, 1.7, -1.1, .6];
+function photoBlock(media, post, box, max = 6, align = "center"){
+  const list = media.slice(0, max), b = 1.3, g = 2*b + 2;
+  const inner = {x:box.x + b, y:box.y + b, w:box.w - 2*b, h:box.h - 2*b};
+  const L = justify(list.map(ratioOf), inner.w, inner.h, g); if (!L) return {node: null, h: 0};
+  const x0 = inner.x + (inner.w - L.w) / 2, y0 = inner.y + (align === "top" ? 0 : align === "bottom" ? inner.h - L.h : (inner.h - L.h) / 2);
+  const tape = post && post.program ? progOf(post) : "both";
+  const wrap = el("div",{class:"jb"}); let y = y0, k = 0;
+  L.rows.forEach((row, ri) => {
+    const rh = (L.w - g*(row.length-1)) / L.R[ri]; let x = x0;
+    row.forEach(i => {
+      const w = rh * ratioOf(list[i]);
+      const last = i === list.length - 1 && media.length > list.length;
+      const frame = el("div",{class:"print",style:`left:${x-b}cqw;top:${y-b}cqw;width:${w+2*b}cqw;height:${rh+2*b}cqw;padding:${b}cqw;transform:rotate(${TILT[k % TILT.length]}deg)`},
+        ph(media, i, post, last ? `+${media.length - list.length}` : null));
+      if (k % 3 === 0) frame.append(el("span",{class:"tape "+tape}));
+      else if (k % 3 === 2) frame.append(el("span",{class:"tape r "+tape}));
+      wrap.append(frame); x += w + g; k++;
+    });
+    y += rh + g;
+  });
+  return {node: wrap, h: L.h + 2*b, top: y0 - b};
+}
+// page height in cqw (page width = 100); phones use the whole screen height, so the page is as tall as the screen allows
+const PAGE_H = () => { if (land) return 100/1.5; const r = book.getBoundingClientRect(); return r.width && r.height ? r.height / r.width * 100 : 100/0.7; };
+const progOf = p => PROG[p.program] ? p.program : "both";
+const progName = p => ({quiet:"고요의실", peer:"청년또래상담자", both:"공통"})[progOf(p)];
+const shortTitle = p => (p.title||"").replace(/^\[예시\]\s*/,"");
+function fullDate(p){
+  const d = p.date ? new Date(p.date+"T00:00:00") : null;
+  return d && !isNaN(d) ? `${d.getFullYear()}. ${String(d.getMonth()+1).padStart(2,"0")}. ${String(d.getDate()).padStart(2,"0")} ${"일월화수목금토"[d.getDay()]}요일` : "";
+}
+const md2 = p => { const d=(p.date||"").split("-"); return d.length===3 ? `${+d[1]}.${+d[2]}` : ""; };
+function firstSentence(t){ const s = (t||"").split(/(?<=[.!?。])\s|\n/)[0]; return s.length > 90 ? s.slice(0,88)+"…" : s; }
+function restAfterFirst(t){ const f = firstSentence(t); return (t||"").startsWith(f) ? t.slice(f.length).trim() : t; }
+
+/* ---------- routing ---------- */
+function route(){
+  const showAdmin = location.hash === "#admin" && configured;
+  $("admin").hidden = !showAdmin; $("viewer").hidden = showAdmin;
+  document.body.classList.toggle("is-admin", showAdmin);
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0,0); });
+
+/* ================= book model ================= */
+let wide = false, land = innerWidth >= 760, pages = [], pos = 0, busy = false;   // one page at a time; landscape on wide screens
+
+// How much text each text page holds before it continues on the next page (characters, rough).
+// The exact fit is settled after layout by fitText, which shrinks the type a little if needed.
+const TEXT_CAP = {textA:520, polaText:500, textQuote:340, panoR:200, mHero:130, mQuote:320};
+const textSource = (t, r) => (t === "textQuote" || t === "panoR") ? restAfterFirst(r.body || "") : (r.body || "");
+function splitText(text, cap1, capN){
+  text = (text || "").trim();
+  const out = []; let cap = cap1;
+  while (text.length > cap * 1.12){
+    let cut = -1;
+    const win = text.slice(0, cap);
+    for (const re of [/\n\s*\n/g, /\n/g, /[.!?。]\s|[다요]\.\s?/g, /,\s|\s/g]){
+      let m, last = -1; re.lastIndex = 0;
+      while ((m = re.exec(win))) last = m.index + m[0].length;
+      if (last > cap * .55){ cut = last; break; }
+    }
+    if (cut < 0) cut = cap;
+    out.push(text.slice(0, cut).trim()); text = text.slice(cut).trim(); cap = capN;
+  }
+  out.push(text);
+  return out;
+}
+// Shrink a page's running text until it fits its space, so readers never scroll inside a page.
+function fitText(root){
+  root.querySelectorAll(".bodytxt").forEach(el => {
+    el.style.fontSize = "";
+    let fs = parseFloat(getComputedStyle(el).fontSize), guard = 0;
+    while (el.scrollHeight > el.clientHeight + 1 && fs > READ_MIN_PX && guard++ < 40){ fs -= .5; el.style.fontSize = fs + "px"; }
+  });
+}
+
+// Estimate, in cqw of the page, how tall a text runs at a given font size (cqw).
+function textHeight(text, fs){
+  const cpl = Math.max(8, Math.floor(82 / (fs * .98)));
+  let lines = 0;
+  for (const para of (text || "").split("\n")) lines += Math.max(1, Math.ceil(para.length / cpl));
+  return lines * fs * 1.85;
+}
+function pagePx(){ const w = book.getBoundingClientRect().width || 600; return wide ? w / 2 : w; }
+const READ_PX = 15, READ_MIN_PX = 12;                 // body text never drops below this
+const fsRead = () => Math.max(3.6, READ_PX / pagePx() * 100), fsReadMin = () => Math.max(3, READ_MIN_PX / pagePx() * 100);
+function titleHeight(r){
+  const px = pagePx(), titleFs = Math.max(8.6, 28 / px * 100), title = shortTitle(r);
+  return Math.ceil(title.length / Math.max(6, Math.floor(82 / (titleFs * .56)))) * titleFs * 1.08 + 7;
+}
+const capFor = (text, room, fs) => Math.max(40, Math.floor(text.length * room / Math.max(1, textHeight(text, fs)) * .95));
+
+// Wide screens: every record gets a whole spread. Big photos on one page, the title and text at reading size on the other.
+// Text too long for its page moves under smaller photos on the left page and runs on to the right page: still one view.
+function spreadLayout(r, variant){
+  const PH = PAGE_H(), fs = fsRead(), fsMin = fsReadMin(), body = r.body || "", has = mediaOf(r).length > 0;
+  const titleH = titleHeight(r), roomText = PH - 7 - 9 - 8 - titleH, roomCont = PH - 7 - 9 - 10;
+  const pages = [];
+  if (textHeight(body, fs) <= roomText){
+    if (!has) pages.push({t:"quoteL"}, {t:"textA", txt: body});
+    else if (variant === 1) pages.push({t:"textA", txt: body}, {t:"photoPage"});
+    else pages.push({t:"photoPage"}, {t:"textA", txt: body});
+    return pages;
+  }
+  if (!has){
+    const parts = splitText(body, capFor(body, roomText, fs), capFor(body, roomCont, fs));
+    pages.push({t:"textA", txt: parts[0]});
+    parts.slice(1).forEach(txt => pages.push({t:"more", txt}));
+  } else {
+    const hp = PH * .46, roomLead = PH - 6 - hp - 5 - 8 - titleH - 9;
+    const parts = splitText(body, capFor(body, roomLead, fs), capFor(body, roomCont, fs));
+    pages.push({t:"story", hp, variant: 0, txt: parts[0]});
+    parts.slice(1).forEach(txt => pages.push({t:"more", txt}));
+  }
+  return pages;
+}
+
+/* ---------- measured layout: pages are rendered off-screen and the text is cut exactly where it stops fitting ---------- */
+let probe = null;
+function probeFits(pg, shrink = false){
+  if (!probe){ probe = el("div",{"aria-hidden":"true",style:"position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;overflow:hidden"}); document.body.append(probe); }
+  const W = pagePx(); probe.style.width = W + "px"; probe.style.height = (W * PAGE_H() / 100) + "px";
+  probe.className = "probe" + (land ? " land" : "");
+  const node = pageNode(pg, 0); probe.replaceChildren(node);
+  if (shrink) fitText(node);                       // allow slightly smaller type (never below READ_MIN_PX)
+  const b = node.querySelector(".bodytxt");
+  return !b || b.scrollHeight <= b.clientHeight + 1;
+}
+// Longest start of `text` that fits on page `pg`, cut after a space or line break (never mid-word).
+function fitPrefix(pg, text){
+  if (probeFits({...pg, txt:text})) return text.length;
+  const cuts = []; for (let i = 1; i < text.length; i++) if (/\s/.test(text[i-1]) && !/\s/.test(text[i])) cuts.push(i);
+  let lo = 0, hi = cuts.length - 1, best = 0;
+  while (lo <= hi){
+    const mid = (lo + hi) >> 1;
+    if (probeFits({...pg, txt:text.slice(0, cuts[mid]).trim()})){ best = cuts[mid]; lo = mid + 1; } else hi = mid - 1;
+  }
+  return best || Math.min(text.length, 40);
+}
+// Fill `first`, then as many continuation pages as needed, measuring each.
+function flow(first, text, r){
+  const out = []; let pg = first, rest = (text || "").trim(), guard = 0;
+  while (guard++ < 30){
+    const n = fitPrefix({...pg, r}, rest);
+    out.push({...pg, txt: rest.slice(0, n).trim()});
+    rest = rest.slice(n).trim();
+    if (!rest) break;
+    pg = {t:"more"};
+  }
+  return out;
+}
+const allFits = (pg, text, r, shrink = false) => probeFits({...pg, r, txt:text}, shrink);
+
+// Wide: one spread per record. Photos as large as the text allows, text at reading size, all in one view where possible.
+function spreadMeasured(r, variant){
+  const body = (r.body || "").trim(), has = mediaOf(r).length > 0, PH = PAGE_H();
+  if (allFits({t:"textA"}, body, r)){
+    if (!has) return [{t:"quoteL"}, {t:"textA", txt: body}];
+    return variant === 1 ? [{t:"textA", txt: body}, {t:"photoPage"}] : [{t:"photoPage"}, {t:"textA", txt: body}];
+  }
+  if (!has) return flow({t:"textA"}, body, r);
+  // photos on the left page above the start of the text, the rest on the facing page; keep photos as big as that allows
+  for (const f of [.62, .54, .46, .38, .3]){
+    const lead = {t:"story", hp: PH * f, variant: 0};
+    const n = fitPrefix({...lead, r}, body), rest = body.slice(n).trim();
+    if (!rest || allFits({t:"more"}, rest, r)) return rest ? [{...lead, txt: body.slice(0, n).trim()}, {t:"more", txt: rest}] : [{...lead, txt: body}];
+  }
+  return flow({t:"story", hp: PH * .3, variant: 0}, body, r);
+}
+// Phone: one page per record, photos as large as the text allows.
+function storyMeasured(r, variant){
+  variant = 0;
+  if (land && mediaOf(r).length){                      // photos keep their half of the page; the text gets the other half
+    const body0 = (r.body || "").trim();
+    // keep normal type while narrowing the photo side; then allow smaller type; split only as a last resort
+    for (const shrink of [false, true])
+      for (const pw of [52, 46, 40, 34]) if (allFits({t:"story", variant, pw}, body0, r, shrink)) return [{t:"story", variant, pw, txt: body0}];
+    return flow({t:"story", variant, pw: 34}, body0, r);
+  }
+  const body = (r.body || "").trim(), has = mediaOf(r).length > 0, PH = PAGE_H();
+  if (!has) return flow({t:"story", hp: 0, variant}, body, r);
+  // first keep normal type and shrink the photos; only then allow slightly smaller type
+  for (const shrink of [false, true])
+    for (const f of [.6, .54, .48, .42, .36, .3, .24, .2]) if (allFits({t:"story", hp: PH * f, variant}, body, r, shrink)) return [{t:"story", hp: PH * f, variant, txt: body}];
+  return flow({t:"story", hp: PH * .2, variant}, body, r);
+}
+
+function storyLayout(r, variant){
+  const PH = PAGE_H(), px = pagePx();
+  const fs = fsRead(), fsMin = fsReadMin();
+  const title = shortTitle(r), titleFs = Math.max(8.6, 28 / px * 100);
+  const titleH = Math.ceil(title.length / Math.max(6, Math.floor(82 / (titleFs * .56)))) * titleFs * 1.08 + 7;
+  const avail = PH - 7 - 9 - 8 - titleH;            // page minus margins, label row and title
+  const has = mediaOf(r).length > 0, body = r.body || "";
+  let hp = 0;
+  if (has){
+    const want = avail - textHeight(body, fs) - 6;
+    hp = Math.min(PH * .58, Math.max(PH * .3, want));
+  }
+  const room = avail - (has ? hp + 6 : 0);
+  let txt = body, rest = [];
+  if (textHeight(body, fsMin) > room){                // too long even with small type: continue on the next page
+    const cap = Math.floor(body.length * room / textHeight(body, fsMin) * .95);
+    const moreCap = Math.floor(body.length * (PH - 30) / textHeight(body, fsMin) * .95);
+    const parts = splitText(body, cap, moreCap);
+    txt = parts[0]; rest = parts.slice(1);
+  }
+  return {hp, txt, rest, variant};
+}
+
+// Continuation text for one full page; only text longer than a whole page at small type spills further.
+function moreSplit(text){
+  const PH = PAGE_H(), fsMin = Math.max(2.3, 11 / pagePx() * 100), h = textHeight(text, fsMin), room = PH - 34;
+  if (h <= room) return [text];
+  const cap = Math.floor(text.length * room / h * .95);
+  return splitText(text, cap, cap);
+}
+
+function buildPages(){
+  const recs = posts.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  const P = [];
+  if (wide) P.push({t:"coverL", key:"cover"}, {t:"coverR", key:"cover"});
+  else P.push({t:"cover", key:"cover"});
+  P.push({t:"intro", key:"intro"}, {t:"contents", key:"contents"});
+  const months = new Map();
+  for (const r of recs){ const k=(r.date||"0000-00").slice(0,7); if(!months.has(k)) months.set(k,[]); months.get(k).push(r); }
+  let n = 0;
+  for (const [k, g] of months){
+    if (wide) P.push({t:"chapL", key:"m:"+k, k, g}, {t:"chapR", key:"m:"+k, k, g});
+    else P.push({t:"chap", key:"m:"+k, k, g});
+    for (const r of g){
+      const key = "r:"+r._id, variant = n++ % 2;
+      if (wide){
+        if (P.length % 2) P.push({t:"memo", key:"m:"+k, k});              // every record opens on a fresh spread
+        spreadMeasured(r, variant).forEach(pg => P.push({...pg, key, r}));
+      } else {
+        storyMeasured(r, variant).forEach(pg => P.push({...pg, key, r}));
+      }
+    }
+    if (wide && P.length % 2) P.push({t:"memo", key:"m:"+k, k});          // the next month opens on a fresh spread
+  }
+  if (wide) P.push({t:"endL", key:"end"}, {t:"back", key:"end"});
+  else P.push({t:"end", key:"end"});
+  return P;
+}
+const pageOf = key => pages.findIndex(p => p.key === key);
+const recs = () => posts.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+
+/* ---------- page pieces ---------- */
+function ph(media, i, post, extra, cls=""){
+  const m = media[i];
+  return el("div",{class:"ph "+cls, role:"button", tabindex:"0", "aria-label":`${shortTitle(post)} ${m.kind==="video"?"영상":"사진"} 크게 보기`,
+      onclick:e=>{e.stopPropagation(); openLb(media,i,post);}, onkeydown:e=>{ if(e.key==="Enter"){e.stopPropagation(); openLb(media,i,post);} }},
+    m.kind==="video" ? el("video",{src:blobUrl(m.id)+"#t=0.5",preload:"metadata",muted:"",playsinline:""})
+      : el("img",{src:srcOf(m.id),"data-pid":m.id,alt:"",draggable:"false",onerror:e=>{ if (!PHOTO.has(m.id)) e.target.style.visibility="hidden"; }}),
+    m.kind==="video" ? el("span",{class:"vb",text:"영상"}) : null,
+    extra ? el("span",{class:"more",text:extra}) : null);
+}
+const chip = p => el("span",{class:"label "+progOf(p), text:progName(p)});
+const folio = (i) => el("div",{class:"folio "+(wide ? (i%2 ? "r":"l") : "r"), text:String(i)});
+const monthOf = p => +(p.date||"").slice(5,7);
+const pull = p => { const f = firstSentence(p.body); return f ? el("div",{class:"pull "+progOf(p)}, el("span",{text:f})) : null; };
+
+function textBlock(p, opts={}){
+  return [el("div",{class:"meta"}, chip(p), el("span",{class:"date",text:fullDate(p)})),
+    el("h3",{class:"ttl",text:shortTitle(p)}),
+    (opts.body ?? p.body) ? el("div",{class:"bodytxt",text:opts.body ?? p.body}) : null];
+}
+
+function pageNode(pg, i){
+  const r = pg.r, d = el("div",{class:"pg "+pg.t});
+  const allMedia = recs().flatMap(p => mediaOf(p).filter(m=>m.kind==="image").map(m => ({m, p})));
+  const year = (recs()[0]?.date||"").slice(0,4) || String(new Date().getFullYear());
+  switch (pg.t){
+    case "coverL": case "cover": {
+      const step = Math.max(1, Math.floor(allMedia.length / 6));
+      const pick = allMedia.filter((_, k) => k % step === 0).slice(0, 6).map(x => x.m);
+      const coverPost = {title:"마음연결 소식지"};
+      if (pg.t === "coverL"){
+        const b = photoBlock(pick, coverPost, {x:6, y:6, w:88, h:PAGE_H() - 46}, 6);
+        if (b.node) d.append(b.node);
+        d.append(el("div",{class:"stamp",text:"우리의 한 해,\n천천히 넘겨 봐요"}));
+        break;
+      }
+      const b = photoBlock(pick, coverPost, {x:6, y:6, w:88, h:PAGE_H()*.48 - 8}, 4);
+      if (b.node) d.append(b.node);
+      d.append(el("div",{class:"in"},
+        el("div",{class:"date",text:"마음연결 프로젝트 · "+year}),
+        el("h1",{}, "마음연결", el("br"), "소식지"),
+        el("div",{class:"date",text:"고요의실 · 청년또래상담자"}),
+        el("div",{class:"stampm",text:"우리의 한 해, 천천히 넘겨 봐요 →"})));
+      break;
+    }
+    case "coverR": {
+      const rs = recs();
+      d.append(el("div",{class:"card"}, el("span",{class:"tape both"}),
+          el("div",{class:"kick",text:"마음연결 프로젝트"}),
+          el("h1",{}, "마음연결", el("br"), "소식지"),
+          el("div",{class:"subt",text:"고요의실과 청년또래상담자가 함께 걸어온 한 해의 기록"})),
+        el("div",{class:"yr",text:`${year}년 · 기록 ${rs.length}편 · 넘겨 보세요 →`}));
+      break;
+    }
+    case "intro": {
+      const rs = recs();
+      d.append(el("div",{class:"card lined"}, el("span",{class:"tape peer"}),
+        el("h2",{text:"여는 글"}),
+        el("p",{class:"lede",text:`고요의실에서 잠시 멈춰 숨을 고르고, 청년또래상담자로 서로의 이야기를 들어 온 시간을 한 권에 엮었어요. 지금까지 ${rs.length}번의 만남이 기록되었어요. 그날의 사진과 이야기를 천천히 넘겨 보세요.`}),
+        el("div",{class:"figs"},
+          el("div",{}, el("b",{text:String(rs.filter(p=>progOf(p)==="quiet").length)}), el("span",{text:"고요의실"})),
+          el("div",{}, el("b",{text:String(rs.filter(p=>progOf(p)==="peer").length)}), el("span",{text:"또래상담자"})),
+          el("div",{}, el("b",{text:String(rs.reduce((n,p)=>n+mediaOf(p).length,0))}), el("span",{text:"사진·영상"}))),
+        el("div",{class:"sign",text:"마음연결 운영진 드림"})), folio(i));
+      break;
+    }
+    case "contents": {
+      const ol = el("div",{class:"toc"}); let lastM = "";
+      for (const p of recs()){
+        const m = (p.date||"").slice(0,7);
+        if (m !== lastM){ lastM = m; ol.append(el("div",{class:"mh",text:`${+m.slice(5,7)}월`})); }
+        const pi = pageOf("r:"+p._id);
+        ol.append(el("a",{href:"#", onclick:e=>{e.preventDefault(); e.stopPropagation(); goTo(pi);}},
+          el("span",{class:"t",text:shortTitle(p)}), el("span",{class:"dots"}), el("span",{class:"n",text:String(pi)})));
+      }
+      if (!recs().length) ol.append(el("div",{class:"mh",style:"color:var(--ink-dim)",text:"첫 기록이 올라오면 이곳에 차례가 생겨요"}));
+      d.append(el("div",{class:"card lined"}, el("span",{class:"tape quiet"}), el("h2",{text:"차례"}), ol), folio(i));
+      break;
+    }
+    case "chapL": case "chap": {
+      const m = +pg.k.slice(5,7), y = pg.k.slice(0,4);
+      const lst = el("div",{class:"lst"}, pg.g.map(p => el("div",{style:`--c:var(--${progOf(p)})`, text:shortTitle(p)})));
+      if (pg.t === "chapL"){
+        d.append(el("span",{class:"label both yr",text:y+"년"}), el("div",{class:"mo",text:m+"월"}), lst,
+          el("div",{class:"sub",text:`이달에 함께한 시간 ${pg.g.length}번`}));
+      } else {
+        const ms = land ? pg.g.flatMap(p => mediaOf(p)).slice(0, 6) : [];
+        const b = ms.length ? photoBlock(ms, pg.g[0], {x:46, y:6, w:48, h:PAGE_H() - 14}, 6) : null;
+        if (b && b.node) d.append(b.node);
+        d.append(el("div",{class:"in",style: b && b.node ? "right:58cqw" : ""}, el("span",{class:"label both",style:"align-self:flex-start",text:y+"년"}),
+          el("div",{class:"mo",text:m+"월"}), lst));
+      }
+      break;
+    }
+    case "chapR": {
+      const ms = pg.g.flatMap(p => mediaOf(p)).slice(0, 6);
+      if (ms.length){ const b = photoBlock(ms, pg.g[0], {x:7, y:7, w:86, h:PAGE_H() - 20}, 6); d.append(b.node); }
+      else d.append(el("div",{class:"in",style:"justify-content:center;align-items:center"}, el("div",{class:"pull"}, el("span",{text:"이달의 이야기를 넘겨 보세요"}))));
+      d.append(folio(i));
+      break;
+    }
+    case "photoPage": {
+      const b = photoBlock(mediaOf(r), r, {x:7, y:7, w:86, h:PAGE_H() - 24}, 5);
+      d.append(b.node, el("div",{class:"note",text:`${md2(r)} · ${progName(r)}`}));
+      break;
+    }
+    case "panoL": case "panoR": {
+      // one landscape photo laid across both pages as a single print, shown whole
+      const m = mediaOf(r)[0], rt = ratioOf(m), Wc = Math.min(180, PAGE_H()*.46*rt), Hc = Wc / rt, top = 9, b = 1.4;
+      const frame = el("div",{class:"print",style:`top:${top-b}cqw;width:${Wc+2*b}cqw;height:${Hc+2*b}cqw;padding:${b}cqw;left:${pg.t==="panoL" ? 100 - Wc/2 - b : -Wc/2 - b}cqw`},
+        ph([m], 0, r));
+      if (pg.t === "panoL") frame.append(el("span",{class:"tape "+progOf(r),style:"left:18%"}));
+      else frame.append(el("span",{class:"tape r "+progOf(r)}));
+      d.append(frame);
+      const y = top + Hc + 6;
+      if (pg.t === "panoL") d.append(el("div",{class:"in",style:`top:${y}cqw`},
+        el("div",{class:"meta"}, chip(r), el("span",{class:"date",text:fullDate(r)})),
+        el("h3",{class:"ttl",text:shortTitle(r)})), folio(i));
+      else d.append(el("div",{class:"in",style:`top:${y}cqw`}, pull(r),
+        (pg.txt ?? restAfterFirst(r.body || "")) ? el("div",{class:"bodytxt",text: pg.txt ?? restAfterFirst(r.body || "")}) : null), folio(i));
+      break;
+    }
+    case "textA": d.append(el("div",{class:"in"}, ...textBlock(r, {body: pg.txt})), folio(i)); break;
+    case "textQuote":
+      d.append(el("div",{class:"in"},
+        el("div",{class:"meta"}, chip(r), el("span",{class:"date",text:fullDate(r)})),
+        el("h3",{class:"ttl",text:shortTitle(r)}), pull(r),
+        (pg.txt ?? restAfterFirst(r.body || "")) ? el("div",{class:"bodytxt",text: pg.txt ?? restAfterFirst(r.body || "")}) : null), folio(i));
+      break;
+    case "grid": {
+      const b = photoBlock(mediaOf(r), r, {x:7, y:7, w:86, h:PAGE_H() - 22}, 6);
+      d.append(b.node, folio(i));
+      break;
+    }
+    case "polaroids": {
+      const ms = mediaOf(r).slice(0,2), PH = PAGE_H(), pad = 2.4, bot = 9;
+      ms.forEach((m, j) => {
+        const rt = ratioOf(m);
+        const maxW = ms.length === 1 ? 72 : 60, maxH = ms.length === 1 ? PH - 44 : (PH - 26) / 2 - pad - bot;
+        const w = Math.min(maxW, maxH * rt), h = w / rt, fw = w + pad*2, fh = h + pad + bot;
+        const [x, y, rot] = ms.length === 1 ? [(100 - fw)/2, (PH - fh)/2, -2] : j === 0 ? [8, 7, -4] : [100 - 8 - fw, PH - 9 - fh, 3];
+        const t = ph(mediaOf(r), j, r); t.style.cssText = `width:${w}cqw;height:${h}cqw`;
+        d.append(el("div",{class:"pola",style:`left:${x}cqw;top:${y}cqw;width:${w}cqw;transform:rotate(${rot}deg)`},
+          t, el("span",{class:"tape "+progOf(r)}), el("div",{class:"ttxt",text: j===0 ? md2(r) : progName(r)})));
+      });
+      break;
+    }
+    case "polaText": d.append(el("div",{class:"in"}, ...textBlock(r, {body: pg.txt})), folio(i)); break;
+    case "quoteL": d.append(el("div",{class:"card"}, el("span",{class:"tape "+progOf(r)}),
+      el("div",{class:"date",text:fullDate(r)}),
+      el("div",{class:"q",text:firstSentence(r.body) || shortTitle(r)})), folio(i)); break;
+    case "mHero": {
+      const b = photoBlock(mediaOf(r), r, {x:5, y:5, w:90, h:PAGE_H()*.5}, 4, "top");
+      d.append(b.node);
+      d.append(el("div",{class:"in",style:`top:${5 + b.h + 5}cqw`}, el("div",{class:"meta"}, chip(r), el("span",{class:"date",text:fullDate(r)})),
+        el("h3",{class:"ttl",text:shortTitle(r)}), (pg.txt ?? r.body) ? el("div",{class:"bodytxt",text: pg.txt ?? r.body}) : null), folio(i));
+      break;
+    }
+    case "mQuote": d.append(el("div",{class:"in"}, ...textBlock(r, {body: pg.txt})), folio(i)); break;
+    case "story": {
+      const ms = mediaOf(r), PH = PAGE_H();
+      const head = [el("div",{class:"meta"}, chip(r), el("span",{class:"date",text:fullDate(r)})), el("h3",{class:"ttl",text:shortTitle(r)})];
+      const text = pg.txt ? el("div",{class:"bodytxt",text:pg.txt}) : null;
+      if (!ms.length){
+        d.classList.add("nophoto");
+        d.append(el("div",{class:"in"}, ...head, pull(r), text && el("div",{class:"bodytxt",text: restAfterFirst(pg.txt) || ""})), folio(i));
+        break;
+      }
+      if (land){                                       // landscape page: photos on the left half, the story on the right
+        const pw = pg.pw || 52;
+        const b = photoBlock(ms, r, {x:4, y:5, w:pw, h:PH - 10}, 6);
+        d.append(b.node, el("div",{class:"in side",style:`left:${pw + 8}cqw`}, ...head, text), folio(i));
+        break;
+      }
+      const low = pg.variant === 1 ? photoBlock(ms, r, {x:8, y:PH - 9 - pg.hp, w:84, h:pg.hp}, 5, "bottom") : null;
+      if (low && low.h >= pg.hp * .85){                // story first, photos filling the foot of the page
+        d.append(el("div",{class:"in",style:`bottom:${9 + low.h + 4}cqw`}, ...head, text), low.node, folio(i));
+      } else {                                         // photos on top, story right underneath
+        const b = photoBlock(ms, r, {x:8, y:6, w:84, h:pg.hp}, 5, "top");
+        d.append(b.node, el("div",{class:"in",style:`top:${6 + b.h + 5}cqw`}, ...head, text), folio(i));
+      }
+      break;
+    }
+    case "teaser": {
+      const f = firstSentence(r.body);
+      d.append(el("div",{class:"card",style:"left:12cqw;right:12cqw;top:50%;transform:translateY(-50%) rotate(1.5deg);padding:8cqw 7cqw"},
+        el("span",{class:"tape "+progOf(r)}),
+        el("div",{class:"meta"}, chip(r), el("span",{class:"date",text:fullDate(r)})),
+        el("div",{style:"font-family:var(--f-hand);font-size:max(26px,calc(8.6cqw*var(--k,1)));line-height:1.15;margin:3cqw 0",text:shortTitle(r)}),
+        f ? el("div",{class:"pull "+progOf(r),style:"font-size:max(18px,calc(5cqw*var(--k,1)));margin:0"}, el("span",{text:f})) : null,
+        el("div",{class:"date",style:"margin-top:4cqw",text:"넘기면 사진과 이야기가 펼쳐져요 →"})), folio(i));
+      break;
+    }
+    case "memo": {
+      const m = +pg.k.slice(5,7);
+      d.append(el("div",{class:"card",style:"left:14cqw;right:14cqw;top:50%;transform:translateY(-50%) rotate(-2deg);text-align:center;padding:8cqw 6cqw"},
+        el("span",{class:"tape both"}),
+        el("div",{class:"q",style:"font-family:var(--f-hand);font-size:max(24px,calc(8cqw*var(--k,1)));line-height:1.25",text:`${m}월도 함께해 주어 고마워요`}),
+        el("div",{class:"date",style:"margin-top:3cqw",text:"다음 장으로 넘겨 보세요 →"})), folio(i));
+      break;
+    }
+    case "more": {
+      if (pg.txt) d.append(el("div",{class:"in"},
+        el("div",{class:"cont"}, el("span",{class:"label "+progOf(r),text:progName(r)}), el("span",{text:"이어서 · "+shortTitle(r)})),
+        el("div",{class:"bodytxt",text:pg.txt})), folio(i));
+      else d.append(el("div",{class:"in",style:"justify-content:center;align-items:center;text-align:center"},
+        el("div",{class:"pull "+progOf(r)}, el("span",{text:`${md2(r)}의 이야기는 여기까지`})),
+        el("div",{class:"date",text:"다음 장으로 넘겨 보세요 →"})), folio(i));
+      break;
+    }
+    case "endL": case "end": {
+      const rs = recs();
+      d.append(el("div",{class:"in"},
+        el("h2",{text:"함께해 주셔서\n고맙습니다"}),
+        el("p",{text:`${rs.length}번의 만남, ${rs.reduce((n,p)=>n+mediaOf(p).length,0)}장의 장면이 이 책에 담겼어요`}),
+        el("button",{type:"button",text:"처음으로 돌아가기", onclick:e=>{e.stopPropagation(); goTo(0);}})));
+      d.classList.add("endL");
+      d.querySelector("h2").style.whiteSpace = "pre-line";
+      break;
+    }
+    case "back": d.append(el("div",{class:"card"}, el("span",{class:"tape peer"}),
+      el("div",{class:"mark",text:"다음 장은 우리가 함께 써요"}),
+      el("div",{class:"small",text:"마음연결 프로젝트 · 고요의실 · 청년또래상담자 · "+year})));
+      break;
+  }
+  return d;
+}
+
+/* ================= flip engine ================= */
+const book = $("book");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const spreadStart = p => wide ? p - (p % 2) : p;
+const step = () => wide ? 2 : 1;
+
+function halfEl(cls, pi){
+  const h = el("div",{class:"half "+cls});
+  if (pi == null || pi < 0 || pi >= pages.length) h.classList.add("empty"); else h.append(pageNode(pages[pi], pi));
+  return h;
+}
+function drawStatic(){
+  book.classList.toggle("single", true); book.classList.toggle("land", land);
+  book.replaceChildren(...(wide ? [halfEl("l", pos), halfEl("r", pos+1)] : [halfEl("s", pos)]));
+  fitText(book);
+  updateNav();
+}
+function updateNav(){
+  $("bPrev").disabled = $("ePrev").disabled = pos <= 0;
+  $("bNext").disabled = $("eNext").disabled = pos + step() >= pages.length;
+  const a = pos, b = wide ? Math.min(pos+1, pages.length-1) : pos;
+  updateEditBtn();
+  $("ind").textContent = `${String(a).padStart(2,"0")}${wide ? "–"+String(b).padStart(2,"0") : ""} / ${String(pages.length-1).padStart(2,"0")}`;
+}
+async function flip(dir, target){
+  if (busy) return;
+  const to = target != null ? spreadStart(target) : pos + dir*step();
+  if (to < 0 || to >= pages.length || to === pos) return;
+  dir = to > pos ? 1 : -1;
+  if (reduce){ pos = to; drawStatic(); return; }
+  busy = true;
+  const from = pos;
+  if (wide){
+    // under layer: the halves that stay visible during the turn
+    const under = dir > 0 ? [halfEl("l", from), halfEl("r", to+1)] : [halfEl("l", to), halfEl("r", from+1)];
+    const leaf = el("div",{class:"leaf", style: dir > 0 ? "left:50%;width:50%;transform-origin:left center" : "left:0;width:50%;transform-origin:right center"});
+    const front = el("div",{class:"face front"}, pageNode(pages[dir>0 ? from+1 : from], dir>0 ? from+1 : from));
+    const backFace = el("div",{class:"face back"}, pageNode(pages[dir>0 ? to : to+1], dir>0 ? to : to+1));
+    leaf.append(front, backFace);
+    book.replaceChildren(...under, leaf); fitText(book);
+    const a = leaf.animate([{transform:"rotateY(0deg)"},{transform:`rotateY(${dir>0?-180:180}deg)`}],{duration:850,easing:"cubic-bezier(.45,.05,.25,1)"});
+    front.animate([{"--sh":0},{"--sh":1}],{duration:850});
+    await a.finished.catch(()=>{});
+  } else {
+    const leaf = el("div",{class:"leaf", style:"left:0;width:100%;transform-origin:left center"});
+    if (dir > 0){
+      leaf.append(el("div",{class:"face front"}, pageNode(pages[from], from)), el("div",{class:"face back"}));
+      book.replaceChildren(halfEl("s", to), leaf); fitText(book);
+      await leaf.animate([{transform:"rotateY(0deg)"},{transform:"rotateY(-160deg)",opacity:0}],{duration:700,easing:"cubic-bezier(.45,.05,.25,1)"}).finished.catch(()=>{});
+    } else {
+      leaf.append(el("div",{class:"face front"}, pageNode(pages[to], to)), el("div",{class:"face back"}));
+      book.replaceChildren(halfEl("s", from), leaf); fitText(book);
+      await leaf.animate([{transform:"rotateY(-160deg)",opacity:0},{transform:"rotateY(0deg)",opacity:1}],{duration:700,easing:"cubic-bezier(.45,.05,.25,1)"}).finished.catch(()=>{});
+    }
+  }
+  pos = to; drawStatic(); busy = false;
+  $("hint").hidden = true;
+}
+const next = () => flip(1), prev = () => flip(-1), goTo = i => flip(0, i);
+$("bNext").onclick = next; $("bPrev").onclick = prev;
+$("eNext").onclick = next; $("ePrev").onclick = prev;
+$("bToc").onclick = () => goTo(pageOf("contents"));
+function curRec(){ const idx = wide ? [pos, pos+1] : [pos]; for (const i of idx){ const p = pages[i]; if (p && p.r) return posts.find(x => x._id === p.r._id) || p.r; } return null; }
+function updateEditBtn(){ const b = document.getElementById("bEdit"); if (!b) return; const r = canEdit ? curRec() : null; b.hidden = !r; }
+$("bEdit").onclick = () => { const r = curRec(); if (r) openEditor(r); };
+$("bAdd").onclick = () => openEditor(null);
+$("bManage").onclick = () => { location.hash = "#admin"; };
+book.addEventListener("click", e => {
+  if (e.target.closest(".ph,a,button")) return;
+  const r = book.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  (wide ? x < .5 : x < .3) ? prev() : next();
+});
+let sx = null, sy = null;
+book.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
+book.addEventListener("pointerup", e => {
+  if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)){ e.preventDefault(); dx < 0 ? next() : prev(); book.dataset.swiped = "1"; setTimeout(()=>delete book.dataset.swiped, 50); }
+});
+book.addEventListener("click", e => { if (book.dataset.swiped) e.stopImmediatePropagation(); }, true);
+document.addEventListener("keydown", e => {
+  if (!$("lightbox").hidden){ if(e.key==="Escape") closeLb(); if(e.key==="ArrowLeft") stepLb(-1); if(e.key==="ArrowRight") stepLb(1); return; }
+  if (!$("editor").hidden){ if (e.key==="Escape") closeEditor(); return; }
+  if ($("viewer").hidden) return;
+  if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft") prev();
+});
+let rT; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => {
+  const w = innerWidth >= 760; if (w === land){ if (!busy) drawStatic(); return; }
+  const key = pages[pos]?.key; land = w; book.classList.toggle("land", land); pages = buildPages();
+  const i = pageOf(key); pos = spreadStart(i >= 0 ? i : 0); drawStatic(); }, 150); });
+
+function renderBook(){
+  const key = pages[pos]?.key;
+  pages = buildPages();
+  const i = key ? pageOf(key) : 0; pos = spreadStart(i >= 0 ? i : 0);
+  if (!busy) drawStatic();
+}
+
+/* ---------- admin list ---------- */
+function renderAdmin(){
+  const box = $("adminList"); box.replaceChildren();
+  if (!posts.length){ box.append(el("div",{class:"empty"}, el("h2",{text:"첫 기록을 올려 주세요"}),
+    el("p",{text:"‘+ 기록 추가’에서 날짜, 프로그램, 제목, 소개 글과 사진을 넣으면 참여자 소식지에 바로 실려요."}))); return; }
+  for (const p of posts.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""))){
+    const md = mediaOf(p);
+    const del = el("button",{type:"button",class:"btn danger",text:"삭제"});
+    del.addEventListener("click", async () => {
+      if (del.dataset.armed !== "1"){ del.dataset.armed="1"; del.textContent="한 번 더 누르면 삭제"; setTimeout(()=>{del.dataset.armed="";del.textContent="삭제"},4000); return; }
+      del.disabled = true;
+      try {
+        await rpc("delete_post", {p_code: code, p_id: p._id});
+        await refresh();
+      } catch(e){ del.disabled=false; del.textContent="삭제 실패 · 다시 시도"; }
+    });
+    box.append(el("div",{class:"arow"},
+      el("div",{class:"thumb0"}, md.length ? (md[0].kind==="video" ? el("video",{src:blobUrl(md[0].id)+"#t=0.5",preload:"metadata",muted:""}) : el("img",{src:srcOf(md[0].id),"data-pid":md[0].id,alt:""})) : null),
+      el("div",{class:"info"}, el("div",{class:"meta",text:`${progName(p)} · ${fullDate(p)}`}), el("h3",{text:p.title||"제목 없음"}), el("div",{class:"desc",text:`사진·영상 ${md.length}개 · ${p.body||"소개 글 없음"}`})),
+      el("div",{class:"btns"}, el("button",{type:"button",class:"btn ghost",text:"수정",onclick:()=>openEditor(p)}), role === "admin" ? del : null)));
+  }
+}
+function renderAll(){ renderBook(); if (canEdit) renderAdmin(); }
+
+/* ---------- lightbox ---------- */
+let lb = {list:[], i:0, post:null};
+function openLb(list, i, post){ lb={list,i,post}; showLb(); $("lightbox").hidden=false; $("lbClose").focus(); }
+function showLb(){
+  const md = lb.list[lb.i];
+  $("lbMedia").replaceChildren(md.kind === "video" ? el("video",{src:blobUrl(md.id),controls:"",playsinline:""}) : el("img",{src:srcOf(md.id),"data-pid":md.id,alt:""}));
+  $("lbCap").textContent = lb.post ? `${shortTitle(lb.post)} · ${fullDate(lb.post)}` : "";
+  $("lbCount").textContent = `${lb.i+1} / ${lb.list.length}`;
+  $("lbPrev").disabled = $("lbNext").disabled = lb.list.length < 2;
+}
+function stepLb(d){ lb.i=(lb.i+d+lb.list.length)%lb.list.length; showLb(); }
+function closeLb(){ $("lightbox").hidden = true; $("lbMedia").replaceChildren(); }
+$("lbPrev").onclick=()=>stepLb(-1); $("lbNext").onclick=()=>stepLb(1); $("lbClose").onclick=closeLb;
+$("lightbox").addEventListener("click", e => { if (e.target.id==="lightbox") closeLb(); });
+
+/* ---------- editor ---------- */
+let editing = null, draft = [];
+function openEditor(p){
+  editing = p ? p._id : null;
+  $("formTitle").textContent = p ? "기록 수정" : "새 기록";
+  $("fDate").value = p?.date || new Date().toISOString().slice(0,10);
+  $("fProg").value = p ? progOf(p) : "quiet";
+  $("fTitle").value = p?.title || ""; $("fDesc").value = p?.body || "";
+  $("fFiles").value = ""; draft = p ? mediaOf(p) : [];
+  setStatus(""); drawThumbs(); $("editor").hidden = false; $("fTitle").focus();
+}
+function closeEditor(){ draft.forEach(d => d.preview && URL.revokeObjectURL(d.preview)); $("editor").hidden = true; }
+function setStatus(t, err){ const s=$("fStatus"); s.textContent=t; s.className="status"+(err?" err":""); }
+function drawThumbs(){
+  $("thumbs").replaceChildren(...draft.map((d,i) => el("div",{class:"thumb"},
+    d.kind === "video" ? el("video",{src:d.preview||blobUrl(d.id),muted:"",preload:"metadata"}) : el("img",{src:d.preview||blobUrl(d.id),alt:""}),
+    el("span",{class:"vbb",text: i===0 ? "대표" : (d.kind==="video"?"영상":"")}),
+    el("button",{type:"button",class:"x","aria-label":"빼기",text:"×",onclick:()=>{ if(d.preview) URL.revokeObjectURL(d.preview); draft.splice(i,1); drawThumbs(); }}))));
+}
+$("fFiles").addEventListener("change", e => {
+  const bad = [];
+  for (const f of e.target.files){
+    if (/^image\/(jpeg|png|webp|gif)$/.test(f.type)) draft.push({file:f, kind:"image", preview:URL.createObjectURL(f)});
+    else if (/^video\/(mp4|webm)$/.test(f.type)){
+      if (f.size > 20*1024*1024) bad.push(`${f.name}: 영상은 20MB 이하만 올릴 수 있어요`);
+      else draft.push({file:f, kind:"video", preview:URL.createObjectURL(f)});
+    } else bad.push(`${f.name}: 지원하지 않는 형식이에요 (HEIC·MOV는 JPG·MP4로 바꿔 주세요)`);
+  }
+  setStatus(bad.join(" / "), bad.length>0); e.target.value = ""; drawThumbs();
+  for (const d of draft) if (d.file && !d.w) sizeOf(d);
+});
+// Read a picked file's width and height so the book can lay it out by its real shape.
+function sizeOf(d){
+  return d.sizing ||= new Promise(res => {
+    const set = (w, h) => { if (w > 0 && h > 0){ d.w = w; d.h = h; } res(); };
+    if (d.kind === "video"){
+      const v = document.createElement("video"); v.preload = "metadata"; v.muted = true;
+      v.onloadedmetadata = () => set(v.videoWidth, v.videoHeight); v.onerror = () => res(); v.src = d.preview;
+    } else {
+      const im = new Image(); im.onload = () => set(im.naturalWidth, im.naturalHeight); im.onerror = () => res(); im.src = d.preview;
+    }
+    setTimeout(res, 5000);
+  });
+}
+$("cancelBtn").onclick = closeEditor;
+$("addBtn").onclick = () => openEditor(null);
+
+async function shrink(file){
+  if (file.type === "image/gif" || file.size < 1.5e6) return file;
+  try{
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 2200/Math.max(bmp.width,bmp.height));
+    const c = document.createElement("canvas"); c.width=Math.round(bmp.width*s); c.height=Math.round(bmp.height*s);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    const out = await new Promise(r => c.toBlob(r,"image/jpeg",.86));
+    return out && out.size < file.size ? out : file;
+  }catch(_){ return file; }
+}
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const title = $("fTitle").value.trim(), date = $("fDate").value;
+  if (!date || !title){ setStatus("날짜와 제목을 입력해 주세요.", true); return; }
+  $("saveBtn").disabled = true;
+  try{
+    const media = []; let n = 0; const total = draft.filter(d=>d.file).length;
+    for (const d of draft){
+      const size = () => d.w && d.h ? {w:d.w, h:d.h} : (RATIO.has(d.id) ? {w:Math.round(RATIO.get(d.id)*1000), h:1000} : {});
+      if (d.id){ media.push({id:d.id, kind:d.kind, ...size()}); continue; }
+      setStatus(`${d.kind==="video"?"영상":"사진"} 올리는 중… ${++n}/${total}`);
+      await sizeOf(d);
+      const blob = d.kind === "image" ? await shrink(d.file) : d.file;
+      const r = await uploadMedia(blob);
+      d.id = r.id; media.push({id:r.id, kind:d.kind, ...size()});
+    }
+    setStatus("저장 중…");
+    const data = {date, program:$("fProg").value, title, body:$("fDesc").value.trim(), media};
+    await rpc("save_post", {p_code: code, p_id: editing || null, p_post: data});
+    await refresh();
+    closeEditor();
+  }catch(err){
+    const msg = {too_large:"파일 하나가 너무 커요 (20MB 이하).", unsupported_type:"지원하지 않는 파일 형식이에요.",
+      quota_or_state:"저장 공간이 가득 찼어요. 오래된 파일을 정리해 주세요.", rate_limited:"잠시 후 다시 시도해 주세요.",
+      quota_exceeded:"저장 공간이 가득 찼어요.", bad_code:"참여 코드가 맞지 않아요. 코드를 다시 넣어 주세요."}[err?.code];
+    setStatus(msg || "저장하지 못했어요. 다시 시도해 주세요.", true);
+  }finally{ $("saveBtn").disabled = false; }
+});
+
+/* ---------- participant code ---------- */
+function applyRole(){
+  canEdit = !!role;
+  $("gate").hidden = !!role; $("who").hidden = !role; $("addBtn").hidden = !role;
+  $("who").querySelector("span").textContent = role === "admin"
+    ? "관리자 코드로 들어왔어요. 기록을 추가·수정·삭제할 수 있어요."
+    : "참여 코드로 들어왔어요. 기록을 추가하고 고칠 수 있어요.";
+  if (role) renderAdmin(); else $("adminList").replaceChildren();
+  updateEditBtn(); checkSeed();
+}
+$("gate").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = $("gateCode").value.trim(); if (!c) return;
+  $("gateMsg").className = "status"; $("gateMsg").textContent = "확인하는 중이에요…";
+  const r = await checkCode(c);
+  if (!r){ $("gateMsg").className = "status err"; $("gateMsg").textContent = "코드가 맞지 않아요. 운영자에게 다시 확인해 주세요."; return; }
+  code = c; role = r; try { localStorage.setItem(CODE_KEY, c); } catch(_){}
+  $("gateCode").value = ""; $("gateMsg").textContent = ""; applyRole();
+});
+$("logout").onclick = () => { code = ""; role = null; try { localStorage.removeItem(CODE_KEY); } catch(_){} applyRole(); };
+
+/* ---------- one-time import of the records from the earlier Claude newsletter (seed/) ---------- */
+let seedList = null;
+async function checkSeed(){
+  const b = $("seedBtn"); b.hidden = true;
+  if (role !== "admin" || !loaded) return;
+  try { seedList ||= await (await fetch("seed/seed.json", {cache: "no-store"})).json(); } catch(_){ return; }
+  b.hidden = !seedList.some(p => !posts.some(x => x.title === p.title && x.date === p.date));
+}
+$("seedBtn").onclick = async () => {
+  const b = $("seedBtn"); b.disabled = true;
+  try {
+    for (const [i, p] of seedList.entries()){
+      if (posts.some(x => x.title === p.title && x.date === p.date)) continue;
+      const media = [];
+      for (const [k, m] of (p.media || []).entries()){
+        b.textContent = `가져오는 중… 기록 ${i+1}/${seedList.length} · 사진 ${k+1}/${p.media.length}`;
+        const blob = await (await fetch("seed/" + m.id + ".jpg")).blob();
+        const up = await uploadMedia(await shrink(new File([blob], m.id + ".jpg", {type: "image/jpeg"})));
+        media.push({id: up.id, kind: m.kind || "image", ...(m.w && m.h ? {w: m.w, h: m.h} : {})});
+      }
+      await rpc("save_post", {p_code: code, p_id: null, p_post: {date: p.date, program: p.program, title: p.title, body: p.body, media}});
+    }
+    await refresh(); b.textContent = "예전 기록 가져오기";
+  } catch(_){ b.textContent = "가져오지 못했어요 · 다시 누르기"; }
+  finally { b.disabled = false; }
+};
+
+/* ---------- boot ---------- */
+let snapToken = 0;
+async function refresh(){
+  const next = await fetchPosts(), token = ++snapToken;
+  await measureAll(next);
+  if (token !== snapToken) return;
+  posts = next; renderAll(); checkSeed();
+}
+document.fonts?.ready.then(() => { if (!busy && posts.length) renderBook(); else if (!busy) fitText(book); });
+pages = buildPages(); drawStatic(); route();
+$("adminLink").hidden = !configured; $("editNav").hidden = !configured;
+(async () => {
+  if (!configured){ $("hint").textContent = "config.js에 Supabase 주소와 키를 넣어 주세요."; return; }
+  if (code){ role = await checkCode(code); if (!role){ code = ""; try { localStorage.removeItem(CODE_KEY); } catch(_){} } }
+  applyRole();
+  $("hint").textContent = "소식을 불러오는 중이에요…";
+  try { await refresh(); loaded = true; checkSeed(); $("hint").textContent = "페이지를 누르거나 옆으로 밀어서 넘겨 보세요"; }
+  catch(_){ $("hint").textContent = "소식을 불러오지 못했어요. 잠시 후 새로고침해 주세요."; }
+  setInterval(() => { if (!document.hidden && $("editor").hidden && !busy) refresh().catch(() => {}); }, 60000);
+})();
+</script>
+</body>
+</html>
