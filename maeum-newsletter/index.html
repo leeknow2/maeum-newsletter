@@ -83,6 +83,24 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (max-width:480px){.nav{gap:6px;flex-wrap:nowrap}.nav button{padding:0 14px;height:40px;font-size:14px}.nav .ind{min-width:0;font-size:19px}}
 .nav button.primary{background:var(--peer);color:#fff;border-color:var(--peer)}
 .nav button.primary:hover:not(:disabled){background:#a57a24}
+/* comments: notes left under the record that is open */
+.cmt{width:min(100% - 24px,720px);background:var(--card);color:var(--ink);border:1px solid var(--rule);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(60,40,20,.08);scroll-margin-top:12px}
+.cmt h2{font-family:var(--f-hand);font-size:26px;font-weight:400;margin:0 0 2px;color:var(--ink)}
+.cmt .sub{font-size:13px;color:var(--ink-dim);margin:0 0 12px}
+.cmt ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.cmt li{background:var(--paper);border-radius:10px;padding:10px 14px;position:relative}
+.cmt li .who{font-weight:700;font-size:14px}.cmt li .when{font-size:12px;color:var(--ink-dim);margin-left:8px}
+.cmt li p{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-size:15px}
+.cmt li .del{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--danger);font-size:12px;cursor:pointer}
+.cmt .none{font-size:14px;color:var(--ink-dim);margin:0 0 14px}
+.cmt form{display:grid;gap:8px}
+.cmt input,.cmt textarea{font:inherit;font-size:15px;background:#fff;color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.cmt textarea{min-height:78px;resize:vertical}
+.cmt .crow{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.cmt .crow .status{margin-right:auto;font-size:13px;color:var(--ink-dim)}.cmt .crow .status.err{color:var(--danger)}
+.cmt button[type=submit]{background:var(--peer);color:#fff;border:0;border-radius:999px;height:40px;padding:0 22px;font-size:15px;cursor:pointer}
+.cmt button[type=submit]:disabled{opacity:.5;cursor:default}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cmt input,:root:not([data-theme="light"]) .cmt textarea{background:var(--paper-2)}}
 .admin-link{font-size:12px}.admin-link a{color:var(--desk-dim)}
 
 /* ---------- page base: kraft paper ---------- */
@@ -282,12 +300,24 @@ body.is-admin{background:var(--bg)}
     <span class="ind" id="ind"></span>
     <button id="bNext" aria-label="다음 장">다음 ›</button>
   </div>
+  <div class="nav" id="cmtNav" hidden><button id="bCmt">💬 댓글 남기기</button></div>
   <div class="nav edit-nav" id="editNav" hidden>
     <button id="bEdit" class="primary" hidden>✏️ 이 기록 수정</button>
     <button id="bAdd">+ 기록 추가</button>
     <button id="bManage">기록 관리</button>
   </div>
   <p class="hint" id="hint">페이지를 누르거나 옆으로 밀어서 넘겨 보세요</p>
+  <section class="cmt" id="cmt" hidden aria-labelledby="cmtTitle">
+    <h2 id="cmtTitle">마음 한 줄</h2>
+    <p class="sub" id="cmtSub"></p>
+    <ul id="cmtList"></ul>
+    <p class="none" id="cmtNone">아직 남겨진 댓글이 없어요. 첫 마음을 남겨 주세요.</p>
+    <form id="cmtForm" autocomplete="off" novalidate>
+      <input id="cmtName" maxlength="20" placeholder="이름 또는 별명" aria-label="이름 또는 별명" required>
+      <textarea id="cmtBody" maxlength="500" placeholder="이 기록을 보고 든 생각이나 응원의 말을 남겨 주세요 (500자까지)" aria-label="댓글 내용" required></textarea>
+      <div class="crow"><span class="status" id="cmtMsg" aria-live="polite"></span><button type="submit" id="cmtSend">남기기</button></div>
+    </form>
+  </section>
   <p class="admin-link" id="adminLink" hidden><a href="#admin">사진·기록 올리기</a></p>
 </main>
 
@@ -994,7 +1024,63 @@ $("bNext").onclick = next; $("bPrev").onclick = prev;
 $("eNext").onclick = next; $("ePrev").onclick = prev;
 $("bToc").onclick = () => goTo(pageOf("contents"));
 function curRec(){ const idx = wide ? [pos, pos+1] : [pos]; for (const i of idx){ const p = pages[i]; if (p && p.r) return posts.find(x => x._id === p.r._id) || p.r; } return null; }
-function updateEditBtn(){ const b = document.getElementById("bEdit"); if (!b) return; const r = canEdit ? curRec() : null; b.hidden = !r; }
+function updateEditBtn(){ const b = document.getElementById("bEdit"); if (!b) return; const r = canEdit ? curRec() : null; b.hidden = !r; updateComments(); }
+
+/* ---------- comments: anyone can leave a note under a record, shown right away ---------- */
+let comments = [], cmtReady = false, cmtFor = null;
+const CMT_NAME = "maeum-newsletter-name";
+async function fetchComments(){
+  try { comments = await api("/rest/v1/comments?select=*&order=created_at.asc") || []; cmtReady = true; }
+  catch(_){ cmtReady = false; }          // table not created yet: keep comments hidden
+  updateComments();
+}
+function whenText(iso){
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const s = (Date.now() - d) / 1000;
+  if (s < 60) return "방금"; if (s < 3600) return Math.floor(s/60) + "분 전"; if (s < 86400) return Math.floor(s/3600) + "시간 전";
+  return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`;
+}
+function updateComments(){
+  const box = $("cmt"), nav = $("cmtNav"); if (!box) return;
+  const r = cmtReady && !$("viewer").hidden ? curRec() : null;
+  box.hidden = nav.hidden = !r;
+  if (!r) return;
+  const list = comments.filter(c => c.post_id === r._id);
+  $("bCmt").textContent = list.length ? `💬 댓글 ${list.length}` : "💬 댓글 남기기";
+  $("cmtSub").textContent = `「${shortTitle(r)}」에 남긴 마음` + (list.length ? ` · ${list.length}개` : "");
+  $("cmtNone").hidden = list.length > 0;
+  $("cmtList").replaceChildren(...list.map(c => el("li",{},
+    el("span",{class:"who",text:c.name}), el("span",{class:"when",text:whenText(c.created_at)}),
+    role === "admin" ? el("button",{class:"del",type:"button",text:"삭제",onclick:() => delComment(c)}) : null,
+    el("p",{text:c.body}))));
+  if (cmtFor !== r._id){ cmtFor = r._id; $("cmtMsg").textContent = ""; $("cmtMsg").className = "status"; }
+}
+async function delComment(c){
+  if (!confirm(`${c.name} 님의 댓글을 삭제할까요?`)) return;
+  try { await rpc("delete_comment", {p_code: code, p_id: c.id}); comments = comments.filter(x => x.id !== c.id); updateComments(); }
+  catch(e){ alert(e.code === "admin_only" ? "관리자 코드로 들어와야 삭제할 수 있어요." : "삭제하지 못했어요. 잠시 후 다시 해 주세요."); }
+}
+$("bCmt").onclick = () => { $("cmt").scrollIntoView({behavior:"smooth", block:"start"}); setTimeout(() => $(($("cmtName").value ? "cmtBody" : "cmtName")).focus({preventScroll:true}), 400); };
+try { $("cmtName").value = localStorage.getItem(CMT_NAME) || ""; } catch(_){}
+$("cmtForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = curRec(), name = $("cmtName").value.trim(), body = $("cmtBody").value.trim(), msg = $("cmtMsg");
+  if (!r) return;
+  msg.className = "status err";
+  if (!name){ msg.textContent = "이름이나 별명을 적어 주세요."; $("cmtName").focus(); return; }
+  if (!body){ msg.textContent = "남길 말을 적어 주세요."; $("cmtBody").focus(); return; }
+  $("cmtSend").disabled = true; msg.className = "status"; msg.textContent = "남기는 중…";
+  try {
+    const rows = await api("/rest/v1/comments", {method:"POST", headers:{"Content-Type":"application/json", Prefer:"return=representation"}, body: JSON.stringify({post_id: r._id, name, body})});
+    if (rows && rows[0]) comments.push(rows[0]); else await fetchComments();
+    try { localStorage.setItem(CMT_NAME, name); } catch(_){}
+    $("cmtBody").value = ""; cmtFor = null; updateComments();
+    msg.className = "status"; msg.textContent = "고마워요! 댓글이 남겨졌어요.";
+  } catch(e){
+    msg.className = "status err";
+    msg.textContent = e.code === "rate_limited" || /rate_limited/.test(e.message) ? "조금 뒤에 다시 남겨 주세요." : "남기지 못했어요. 잠시 후 다시 해 주세요.";
+  } finally { $("cmtSend").disabled = false; }
+});
 $("bEdit").onclick = () => { const r = curRec(); if (r) openEditor(r); };
 $("bAdd").onclick = () => openEditor(null);
 $("bManage").onclick = () => { location.hash = "#admin"; };
@@ -1209,6 +1295,7 @@ async function refresh(){
   await measureAll(next);
   if (token !== snapToken) return;
   posts = next; renderAll(); checkSeed();
+  if (configured) fetchComments();
 }
 document.fonts?.ready.then(() => { if (!busy && posts.length) renderBook(); else if (!busy) fitText(book); });
 pages = buildPages(); drawStatic(); route();
