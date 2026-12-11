@@ -337,6 +337,13 @@ body.is-admin{background:var(--bg)}
 .i-dots{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
 .i-dots i{width:7px;height:7px;border-radius:50%;background:var(--rule);transition:all .4s}.i-dots i.on{background:var(--peer);width:22px;border-radius:4px}
 body.intro-on{overflow:hidden}
+/* "reduce motion" turned on: the intro still plays, but only with soft fades, nothing slides, drops or zooms */
+@media (prefers-reduced-motion: reduce){
+  #intro,#intro .i-sc,#intro .i-sc.on,#intro .i-sc.off,.i-tape,.on .i-tape,.i-figs div,.on .i-figs div,.i-open,.on .i-open,.i-line .w,.on .i-line .w{transform:none!important}
+  .i-photos .pf,.i-photos .pf.in{transform:translate(-50%,-50%) rotate(var(--r))!important}
+  .i-title span{clip-path:none!important;opacity:0;transition:opacity 1s ease}.on .i-title span{opacity:1}
+  #intro.bye{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1408,7 +1415,7 @@ const intro = (() => {
   addEventListener("keydown", e => { if (done || box.hidden) return; if (e.key === "Escape") close(); else if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight"){ e.preventDefault(); show(cur + 1); } });
   return {
     async start(){
-      if (location.hash === "#admin" || reduce){ return; }
+      if (location.hash === "#admin"){ return; }
       box.hidden = false; document.body.classList.add("intro-on");
       $("iYear").textContent = new Date().getFullYear(); $("iPhotos").hidden = true;
       requestAnimationFrame(() => show(0));
