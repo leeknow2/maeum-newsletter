@@ -286,9 +286,68 @@ body.is-admin{background:var(--bg)}
 .lb-nav{display:flex;gap:12px;align-items:center;color:#fff;font-variant-numeric:tabular-nums}
 .lb-nav button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:8px 16px;cursor:pointer}
 @media (max-width:640px){.row2{grid-template-columns:1fr}.arow{grid-template-columns:64px 1fr}.arow .thumb0{width:64px;height:56px}.arow .btns{grid-column:1/-1}}
+
+/* ---------- opening motion: a short introduction before the book opens ---------- */
+#intro{position:fixed;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 40%,#f7f1e6 0%,var(--desk) 70%);color:var(--desk-ink);overflow:hidden;cursor:pointer;
+  transition:opacity .8s ease,transform .8s ease}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #intro{background:radial-gradient(ellipse at 50% 40%,#3a3129 0%,var(--desk) 70%)}}
+#intro.bye{opacity:0;transform:scale(1.04);pointer-events:none}
+#intro .i-sc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;
+  opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s .7s}
+#intro .i-sc.on{opacity:1;visibility:visible;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1),visibility 0s}
+#intro .i-sc.off{opacity:0;transform:translateY(-14px)}
+.i-kick{font-size:clamp(14px,2.2vw,18px);letter-spacing:.12em;color:var(--desk-dim);margin:0}
+.i-title{font-family:var(--f-hand);font-weight:400;font-size:clamp(64px,13vw,150px);line-height:.95;margin:0;position:relative;display:flex;gap:.25em;flex-wrap:wrap;justify-content:center}
+.i-title span{display:inline-block;clip-path:inset(0 100% 0 0);transition:clip-path 1.1s cubic-bezier(.6,.1,.3,1)}
+.on .i-title span{clip-path:inset(0 0 0 0)}.on .i-title span+span{transition-delay:.55s}
+.i-tape{display:block;width:clamp(110px,18vw,180px);height:clamp(26px,4vw,38px);background:var(--peer-tape);transform:translateY(-30px) rotate(-6deg);opacity:0;transition:all .6s cubic-bezier(.3,1.6,.5,1) 1.3s;
+  -webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent 0);margin-top:-6px}
+.on .i-tape{transform:rotate(-3deg);opacity:1}
+.i-sub{font-size:clamp(15px,2.4vw,20px);margin:0;opacity:0;transition:opacity .8s ease 1.7s}.on .i-sub{opacity:1}
+.i-photos{position:relative;width:min(92vw,760px);height:min(46vh,400px)}
+.i-photos .pf{position:absolute;width:clamp(110px,24vw,210px);aspect-ratio:4/3;background:#fffdf7;padding:6px;box-shadow:0 6px 18px rgba(60,40,20,.22);
+  opacity:0;transform:translate(-50%,-50%) scale(1.35) rotate(var(--r));transition:opacity .45s ease,transform .7s cubic-bezier(.2,.8,.25,1.15)}
+.i-photos .pf img{width:100%;height:100%;object-fit:cover;display:block}
+.i-photos .pf.in{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(var(--r))}
+.i-photos .pf::after{content:"";position:absolute;top:-9px;left:50%;width:42%;height:18px;transform:translateX(-50%) rotate(-4deg);background:var(--tp,var(--peer-tape))}
+.i-line{font-family:var(--f-serif);font-size:clamp(17px,2.8vw,24px);line-height:1.7;margin:0}
+.i-line .w{display:inline-block;opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+.on .i-line .w{opacity:1;transform:none}
+.i-big{font-family:var(--f-hand);font-size:clamp(34px,6vw,56px);line-height:1;margin:0}
+.i-big b{font-size:2.2em;color:var(--peer);font-weight:400;margin-right:.08em;font-variant-numeric:tabular-nums}
+.i-figs{display:flex;gap:clamp(18px,5vw,48px);margin-top:10px}
+.i-figs div{display:grid;gap:2px;opacity:0;transform:translateY(10px);transition:all .6s ease}
+.on .i-figs div{opacity:1;transform:none}.on .i-figs div:nth-child(1){transition-delay:.9s}.on .i-figs div:nth-child(2){transition-delay:1.1s}.on .i-figs div:nth-child(3){transition-delay:1.3s}
+.i-figs b{font-family:var(--f-hand);font-weight:400;font-size:clamp(34px,6vw,48px);line-height:1}
+.i-figs div:nth-child(1) b{color:var(--quiet)}.i-figs div:nth-child(2) b{color:var(--peer)}.i-figs div:nth-child(3) b{color:var(--both)}
+.i-figs span{font-size:14px;color:var(--desk-dim)}
+.i-hand{font-family:var(--f-hand);font-size:clamp(44px,8vw,84px);line-height:1.1;margin:0}
+.i-open{font:inherit;font-size:17px;background:var(--peer);color:#fff;border:0;border-radius:999px;height:50px;padding:0 30px;cursor:pointer;box-shadow:0 6px 16px rgba(150,110,30,.3);
+  opacity:0;transform:translateY(8px);transition:all .6s ease .8s}
+.on .i-open{opacity:1;transform:none}
+.i-open:hover{background:#a57a24}
+.i-skip{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;font:inherit;font-size:14px;background:rgba(255,253,247,.7);color:var(--desk-ink);border:1px solid var(--rule);border-radius:999px;padding:7px 16px;cursor:pointer;z-index:2}
+.i-dots{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.i-dots i{width:7px;height:7px;border-radius:50%;background:var(--rule);transition:all .4s}.i-dots i.on{background:var(--peer);width:22px;border-radius:4px}
+body.intro-on{overflow:hidden}
 </style>
 </head>
 <body>
+<!-- ============ opening motion ============ -->
+<div id="intro" hidden role="dialog" aria-label="마음연결 소식지 소개">
+  <section class="i-sc"><p class="i-kick">마음연결 프로젝트 · <span id="iYear"></span></p>
+    <h1 class="i-title"><span>마음연결</span><span>소식지</span></h1><span class="i-tape"></span>
+    <p class="i-sub">고요의실 · 청년또래상담자</p></section>
+  <section class="i-sc"><div class="i-photos" id="iPhotos"></div>
+    <p class="i-line" id="iLine1">고요의실에서 잠시 멈춰 숨을 고르고,<br>청년또래상담자로 서로의 이야기를 들어 온 시간</p></section>
+  <section class="i-sc"><p class="i-line">그 시간을 한 권에 엮었어요</p>
+    <p class="i-big">지금까지 <b id="iN">0</b>번의 만남</p>
+    <div class="i-figs"><div><b id="iQ">0</b><span>고요의실</span></div><div><b id="iP">0</b><span>또래상담자</span></div><div><b id="iM">0</b><span>사진·영상</span></div></div></section>
+  <section class="i-sc"><p class="i-hand">우리의 한 해,<br>천천히 넘겨 봐요</p><button class="i-open" id="iOpen" type="button">소식지 펼치기 →</button></section>
+  <button class="i-skip" id="iSkip" type="button">건너뛰기</button>
+  <div class="i-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div>
+
 <!-- ============ participant flip book ============ -->
 <main id="viewer">
   <div class="bookwrap">
@@ -1278,6 +1337,84 @@ $("seedBtn").onclick = async () => {
   finally { b.disabled = false; }
 };
 
+
+/* ---------- opening motion: four short scenes, tap to go on, skip any time ---------- */
+const intro = (() => {
+  const box = $("intro"), scenes = [...box.querySelectorAll(".i-sc")], dots = [...box.querySelectorAll(".i-dots i")];
+  const HOLD = [3000, 4200, 3600, 3200];       // how long each scene stays before the next one
+  let cur = -1, timer = 0, done = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  // split a line into words that appear one after another
+  box.querySelectorAll(".i-line").forEach(p => {
+    let k = 0; const frag = document.createDocumentFragment();
+    [...p.childNodes].forEach(n => {
+      if (n.nodeType !== 3){ frag.append(n); return; }
+      n.textContent.split(/(\s+)/).forEach(w => {
+        if (!w) return;
+        if (/^\s+$/.test(w)){ frag.append(w); return; }
+        frag.append(el("span",{class:"w",style:`transition-delay:${.25 + k++ * .09}s`,text:w}));
+      });
+    });
+    p.replaceChildren(frag);
+  });
+  function countUp(id, to){
+    const n = $(id), t0 = performance.now(), dur = 1300;
+    const tick = t => { const f = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - f, 3); n.textContent = Math.round(to * e); if (f < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  function fill(){
+    const recsAll = posts.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+    $("iYear").textContent = (recsAll[0]?.date || "").slice(0,4) || new Date().getFullYear();
+    const pics = recsAll.map(p => ({p, m: mediaOf(p).find(m => m.kind === "image")})).filter(x => x.m);
+    const step = Math.max(1, Math.floor(pics.length / 6)), pick = pics.filter((_, k) => k % step === 0).slice(0, 6);
+    const spots = [[18,30,-7],[50,22,3],[82,32,-3],[28,72,4],[60,70,-5],[86,74,6]];
+    const tp = {quiet:"var(--quiet-tape)", peer:"var(--peer-tape)", both:"var(--both-tape)"};
+    $("iPhotos").replaceChildren(...pick.map((x, k) => el("div",{class:"pf",style:`left:${spots[k][0]}%;top:${spots[k][1]}%;--r:${spots[k][2]}deg;--tp:${tp[progOf(x.p)]};z-index:${k}`},
+      el("img",{src:blobUrl(x.m.id),alt:"",decoding:"async"}))));
+    $("iPhotos").hidden = !pick.length;
+    if (cur === 1) [...$("iPhotos").children].forEach((f, k) => setTimeout(() => f.classList.add("in"), 100 + k * 200));
+  }
+  function show(i){
+    clearTimeout(timer);
+    if (i >= scenes.length){ close(); return; }
+    scenes.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("off", k < i); });
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+    cur = i;
+    if (i === 1) [...$("iPhotos").children].forEach((f, k) => setTimeout(() => f.classList.add("in"), 250 + k * 260));
+    if (i === 2){
+      countUp("iN", posts.length);
+      countUp("iQ", posts.filter(p => progOf(p) === "quiet").length);
+      countUp("iP", posts.filter(p => progOf(p) === "peer").length);
+      countUp("iM", posts.reduce((n, p) => n + mediaOf(p).length, 0));
+    }
+    timer = setTimeout(() => show(i + 1), HOLD[i]);
+  }
+  function close(){
+    if (done) return; done = true; clearTimeout(timer);
+    box.classList.add("bye"); document.body.classList.remove("intro-on");
+    setTimeout(() => { box.hidden = true; }, 850);
+    book.classList.remove("enter"); void book.offsetWidth; book.classList.add("enter");
+  }
+  $("iSkip").onclick = e => { e.stopPropagation(); close(); };
+  $("iOpen").onclick = e => { e.stopPropagation(); close(); };
+  box.addEventListener("click", () => { if (cur >= 0) show(cur + 1); });
+  addEventListener("keydown", e => { if (done || box.hidden) return; if (e.key === "Escape") close(); else if (e.key === " " || e.key === "Enter" || e.key === "ArrowRight"){ e.preventDefault(); show(cur + 1); } });
+  return {
+    async start(){
+      if (location.hash === "#admin" || reduce){ return; }
+      box.hidden = false; document.body.classList.add("intro-on");
+      $("iYear").textContent = new Date().getFullYear(); $("iPhotos").hidden = true;
+      requestAnimationFrame(() => show(0));
+      // give the records a moment to arrive before the photo scene; without them that scene is skipped
+      for (let t = 0; t < 40 && !loaded && !done; t++) await wait(100);
+      if (done) return;
+      if (posts.length) fill();
+      else { HOLD.splice(2, 1); scenes[2].remove(); dots[2].remove(); scenes.splice(2, 1); dots.splice(2, 1); }
+    },
+    close
+  };
+})();
+
 /* ---------- boot ---------- */
 let snapToken = 0;
 async function refresh(){
@@ -1289,6 +1426,7 @@ async function refresh(){
 }
 document.fonts?.ready.then(() => { if (!busy && posts.length) renderBook(); else if (!busy) fitText(book); });
 pages = buildPages(); drawStatic(); route();
+if (configured) intro.start();
 $("adminLink").hidden = !configured;
 (async () => {
   if (!configured){ $("hint").textContent = "config.js에 Supabase 주소와 키를 넣어 주세요."; return; }
