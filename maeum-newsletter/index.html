@@ -48,6 +48,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .book{position:relative;perspective:2600px;width:min(100%,1240px,calc((100svh - 130px) * 1.44));aspect-ratio:1.44;max-width:100%}
 .book.single{width:min(100%,calc((100svh - 130px) * .7));aspect-ratio:.7}
 .book.single:not(.land){aspect-ratio:auto;width:min(100%,560px);height:calc(100svh - 112px);min-height:480px;max-height:980px}
+/* phones: no admin link under the book, slimmer buttons, so the book takes the freed space */
+@media (max-width:759px){
+  .admin-link{display:none!important}
+  .book.single:not(.land){height:calc(100svh - 68px)}
+  #viewer .nav button{height:36px;padding:0 14px;font-size:14px}
+  #viewer .nav .ind{font-size:18px;min-width:64px}
+}
 .book.single.land{width:min(100%,1180px,calc((100svh - 130px) * 1.5));aspect-ratio:1.5}
 .book.land .pg,.probe.land .pg{--k:.4667}   /* type scales with page height, as on a portrait page of the same height */
 .book::before{content:"";position:absolute;inset:10px 4px -10px 4px;background:rgba(90,60,30,.28);filter:blur(18px);border-radius:10px}
